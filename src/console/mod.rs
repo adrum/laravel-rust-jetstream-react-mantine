@@ -1,4 +1,5 @@
 mod inspire;
+mod install_features;
 
 use laravel::schedule::{self, Schedule};
 
