@@ -1,3 +1,6 @@
+// @chisel-api
+pub mod api_tokens;
+// @end-chisel-api
 pub mod auth;
 // @chisel-teams
 pub mod current_team;

@@ -114,6 +114,9 @@ pub async fn show(user: Authenticated<User>, team: Team) -> laravel::Result<Page
             team => TeamDetails { team, owner, users, team_invitations },
             availableRoles => jetstream::ROLES,
             availablePermissions => jetstream::PERMISSIONS,
+            // @chisel-api
+            defaultPermissions => jetstream::DEFAULT_PERMISSIONS,
+            // @end-chisel-api
             permissions => permissions,
         },
     ))

@@ -5,6 +5,9 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 
 use crate::models::User;
+// @chisel-api
+use crate::models::PersonalAccessToken;
+// @end-chisel-api
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -38,6 +41,13 @@ pub async fn delete_user(user: User) -> laravel::Result<()> {
         team.purge().await?;
     }
     // @end-chisel-teams
+
+    // @chisel-api
+    PersonalAccessToken::query()
+        .filter(PersonalAccessToken::user_id.eq(user.id))
+        .delete()
+        .await?;
+    // @end-chisel-api
 
     user.delete().await
 }

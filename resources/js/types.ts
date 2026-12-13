@@ -52,6 +52,9 @@ export type InertiaSharedProps<T = {}> = T & {
     /* @chisel-account-deletion */
     hasAccountDeletionFeatures: boolean;
     /* @end-chisel-account-deletion */
+    /* @chisel-api */
+    hasApiFeatures: boolean;
+    /* @end-chisel-api */
     /* @chisel-teams */
     hasTeamFeatures: boolean;
     /* @end-chisel-teams */
@@ -77,6 +80,17 @@ export interface Session {
   last_active: DateTime;
 }
 
+/* @chisel-api */
+export interface ApiToken {
+  id: number;
+  name: string;
+  abilities: string[];
+  last_used_ago: Nullable<DateTime>;
+  created_at: DateTime;
+  updated_at: DateTime;
+}
+
+/* @end-chisel-api */
 /* @chisel-teams */
 export interface JetstreamTeamPermissions {
   canAddTeamMembers: boolean;

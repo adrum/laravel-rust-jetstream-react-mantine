@@ -11,6 +11,9 @@ use laravel::http::middleware::ValidateSignature;
 // @end-chisel-teams
 use laravel::prelude::*;
 
+// @chisel-api
+use crate::http::handlers::api_tokens;
+// @end-chisel-api
 // @chisel-email-verification
 use crate::http::handlers::auth::email_verifications;
 // @end-chisel-email-verification
@@ -117,6 +120,13 @@ pub fn routes(route: &mut Router) {
         // @end-chisel-email-verification
         .group(|route| {
             route.get("/dashboard", dashboard::show);
+
+            // @chisel-api
+            route.get("/user/api-tokens", api_tokens::index);
+            route.post("/user/api-tokens", api_tokens::store);
+            route.put("/user/api-tokens/{token}", api_tokens::update);
+            route.delete("/user/api-tokens/{token}", api_tokens::destroy);
+            // @end-chisel-api
 
             // @chisel-teams
             route.get("/teams/create", teams::create);

@@ -14,6 +14,9 @@ import { Team } from '@/types';
 import { Button, Menu } from '@mantine/core';
 import { useAppearance } from '@/Hooks/useAppearance';
 import { dashboard, logout as logoutRoute } from '@/routes';
+/* @chisel-api */
+import { index as apiTokensIndex } from '@/routes/api-tokens';
+/* @end-chisel-api */
 import { show as profileShow } from '@/routes/profile';
 /* @chisel-teams */
 import { update as updateCurrentTeam } from '@/routes/current-team';
@@ -210,6 +213,14 @@ export default function AppLayout({
                         Profile
                       </Menu.Item>
 
+                      {/* @chisel-api */}
+                      {page.props.jetstream.hasApiFeatures ? (
+                        <Menu.Item component={Link} href={apiTokensIndex()}>
+                          API Tokens
+                        </Menu.Item>
+                      ) : null}
+                      {/* @end-chisel-api */}
+
                       <Menu.Divider />
 
                       {/* <!-- Authentication --> */}
@@ -300,6 +311,17 @@ export default function AppLayout({
                 >
                   Profile
                 </ResponsiveNavLink>
+
+                {/* @chisel-api */}
+                {page.props.jetstream.hasApiFeatures ? (
+                  <ResponsiveNavLink
+                    href={apiTokensIndex()}
+                    active={isCurrentUrl(apiTokensIndex())}
+                  >
+                    API Tokens
+                  </ResponsiveNavLink>
+                ) : null}
+                {/* @end-chisel-api */}
 
                 {/* <!-- Authentication --> */}
                 <form method="POST" onSubmit={logout}>

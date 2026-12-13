@@ -30,6 +30,9 @@ struct Jetstream {
     // @chisel-account-deletion
     has_account_deletion_features: bool,
     // @end-chisel-account-deletion
+    // @chisel-api
+    has_api_features: bool,
+    // @end-chisel-api
     // @chisel-teams
     has_team_features: bool,
     // @end-chisel-teams
@@ -96,6 +99,9 @@ impl inertia::Middleware for HandleInertiaRequests {
             // @chisel-account-deletion
             has_account_deletion_features: true,
             // @end-chisel-account-deletion
+            // @chisel-api
+            has_api_features: true,
+            // @end-chisel-api
             // @chisel-teams
             has_team_features: true,
             // @end-chisel-teams

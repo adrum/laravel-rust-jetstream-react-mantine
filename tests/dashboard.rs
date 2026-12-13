@@ -35,6 +35,9 @@ async fn pages_share_the_enabled_features(app: Application) -> laravel::Result<(
         .assert_inertia()
         .equals("jetstream.canUpdatePassword", true)
         .equals("jetstream.canUpdateProfileInformation", true)
+        // @chisel-api
+        .equals("jetstream.hasApiFeatures", true)
+        // @end-chisel-api
         // @chisel-teams
         .equals("jetstream.hasTeamFeatures", true)
         .equals("jetstream.canCreateTeams", true)

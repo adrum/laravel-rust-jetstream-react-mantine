@@ -30,6 +30,20 @@ pub const ROLES: &[Role] = &[
 /// Every permission a role grants, which API tokens may also be given.
 pub const PERMISSIONS: &[&str] = &["create", "delete", "read", "update"];
 
+// @chisel-api
+/// The permissions new API tokens start with.
+pub const DEFAULT_PERMISSIONS: &[&str] = &["read"];
+
+/// The permissions from the list that exist, in the list's order.
+pub fn valid_permissions(permissions: &[String]) -> Vec<String> {
+    permissions
+        .iter()
+        .filter(|permission| PERMISSIONS.contains(&permission.as_str()))
+        .cloned()
+        .collect()
+}
+// @end-chisel-api
+
 pub fn find_role(key: &str) -> Option<&'static Role> {
     ROLES.iter().find(|role| role.key == key)
 }
