@@ -4,4 +4,6 @@ export const home = route('get', '/');
 export const dashboard = route('get', '/dashboard');
 export const login = route('get', '/login');
 export const logout = route('post', '/logout');
+// @chisel-registration
 export const register = route('get', '/register');
+// @end-chisel-registration

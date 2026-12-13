@@ -1,117 +1,113 @@
-import { Form, Head } from '@inertiajs/react';
-import { Button, PasswordInput, TextInput } from '@mantine/core';
-import TextLink from '@/components/text-link';
+import { Link, useForm, Head } from '@inertiajs/react';
+import classNames from 'classnames';
+import React from 'react';
+import AuthenticationCard from '@/Components/AuthenticationCard';
+import { TextInput, Button } from '@mantine/core';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
-type Props = {
-  passwordRules: string;
+type FormProps = {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
 };
 
-export default function Register({ passwordRules }: Props) {
+export default function Register() {
+  const form = useForm<FormProps>({
+    name: '',
+    email: '',
+    password: '',
+    password_confirmation: '',
+  });
+
+  function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    form.submit(store(), {
+      onFinish: () => form.reset('password', 'password_confirmation'),
+    });
+  }
+
   return (
-    <>
+    <AuthenticationCard>
       <Head title="Register" />
-      <Form
-        {...store.form()}
-        resetOnSuccess={['password', 'password_confirmation']}
-        disableWhileProcessing
-        className="flex flex-col gap-6"
-      >
-        {({ processing, errors }) => (
-          <>
-            <div className="grid gap-6">
-              <div className="grid gap-2">
-                <TextInput
-                  id="name"
-                  type="text"
-                  name="name"
-                  required
-                  withAsterisk={false}
-                  autoFocus
-                  tabIndex={1}
-                  label="Name"
-                  error={errors.name}
-                  autoComplete="name"
-                  disabled={processing}
-                  placeholder="Full name"
-                />
-              </div>
 
-              <div className="grid gap-2">
-                <TextInput
-                  id="email"
-                  type="email"
-                  name="email"
-                  required
-                  withAsterisk={false}
-                  tabIndex={2}
-                  label="Email address"
-                  error={errors.email}
-                  autoComplete="email"
-                  disabled={processing}
-                  placeholder="email@example.com"
-                />
-              </div>
+      <form onSubmit={onSubmit}>
+        <div>
+          <TextInput
+            id="name"
+            type="text"
+            label="Name"
+            error={form.errors.name}
+            className="mt-1 block w-full"
+            value={form.data.name}
+            onChange={(e) => form.setData('name', e.currentTarget.value)}
+            required
+            autoFocus
+            autoComplete="name"
+          />
+        </div>
 
-              <div className="grid gap-2">
-                <PasswordInput
-                  id="password"
-                  name="password"
-                  required
-                  withAsterisk={false}
-                  tabIndex={3}
-                  label="Password"
-                  error={errors.password}
-                  autoComplete="new-password"
-                  disabled={processing}
-                  placeholder="Password"
-                  passwordrules={passwordRules}
-                />
-              </div>
+        <div className="mt-4">
+          <TextInput
+            id="email"
+            type="email"
+            label="Email"
+            error={form.errors.email}
+            className="mt-1 block w-full"
+            value={form.data.email}
+            onChange={(e) => form.setData('email', e.currentTarget.value)}
+            required
+          />
+        </div>
 
-              <div className="grid gap-2">
-                <PasswordInput
-                  id="password_confirmation"
-                  name="password_confirmation"
-                  required
-                  withAsterisk={false}
-                  tabIndex={4}
-                  label="Confirm password"
-                  error={errors.password_confirmation}
-                  autoComplete="new-password"
-                  disabled={processing}
-                  placeholder="Confirm password"
-                  passwordrules={passwordRules}
-                />
-              </div>
+        <div className="mt-4">
+          <TextInput
+            id="password"
+            type="password"
+            label="Password"
+            error={form.errors.password}
+            className="mt-1 block w-full"
+            value={form.data.password}
+            onChange={(e) => form.setData('password', e.currentTarget.value)}
+            required
+            autoComplete="new-password"
+          />
+        </div>
 
-              <Button
-                type="submit"
-                className="mt-2 w-full"
-                tabIndex={5}
-                loading={processing}
-                disabled={processing}
-                data-test="register-user-button"
-              >
-                Create account
-              </Button>
-            </div>
+        <div className="mt-4">
+          <TextInput
+            id="password_confirmation"
+            type="password"
+            label="Confirm Password"
+            error={form.errors.password_confirmation}
+            className="mt-1 block w-full"
+            value={form.data.password_confirmation}
+            onChange={(e) =>
+              form.setData('password_confirmation', e.currentTarget.value)
+            }
+            required
+            autoComplete="new-password"
+          />
+        </div>
 
-            <div className="text-center text-sm text-muted-foreground">
-              Already have an account?{' '}
-              <TextLink href={login()} tabIndex={6}>
-                Log in
-              </TextLink>
-            </div>
-          </>
-        )}
-      </Form>
-    </>
+        <div className="mt-4 flex items-center justify-end">
+          <Link
+            href={login()}
+            className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-hidden dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
+          >
+            Already registered?
+          </Link>
+
+          <Button
+            type="submit"
+            className={classNames('ml-4', { 'opacity-25': form.processing })}
+            disabled={form.processing}
+          >
+            Register
+          </Button>
+        </div>
+      </form>
+    </AuthenticationCard>
   );
 }
-
-Register.layout = {
-  title: 'Create an account',
-  description: 'Enter your details below to create your account',
-};

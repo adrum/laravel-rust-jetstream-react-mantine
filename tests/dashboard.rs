@@ -15,10 +15,28 @@ async fn authenticated_users_can_visit_the_dashboard(app: Application) -> larave
         .await
         .assert_ok()
         .assert_inertia()
-        .component("dashboard")
+        .component("Dashboard")
         .equals("auth.user.email", user.email.as_str())
+        // @chisel-2fa
         .equals("auth.user.two_factor_enabled", false)
+        // @end-chisel-2fa
         .missing("auth.user.password");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn pages_share_the_enabled_features(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.get("/dashboard")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("jetstream.canUpdatePassword", true)
+        .equals("jetstream.canUpdateProfileInformation", true)
+        .equals("jetstream.managesProfilePhotos", app::features::PROFILE_PHOTOS)
+        .has("jetstream.flash");
 
     Ok(())
 }

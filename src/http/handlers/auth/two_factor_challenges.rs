@@ -26,7 +26,7 @@ pub fn remember_login(session: &Session, user: &User, remember: bool) {
 }
 
 async fn challenged_user(session: &Session) -> laravel::Result<Option<User>> {
-    match session.get::<u64>(LOGIN_ID) {
+    match session.get::<i64>(LOGIN_ID) {
         Some(id) => User::find(id).await,
         None => Ok(None),
     }
@@ -37,7 +37,7 @@ pub async fn create(session: Session) -> laravel::Result<Response> {
         return Ok(redirect!(sessions::create).into_response());
     }
 
-    Ok(inertia::render("auth/two-factor-challenge", ()).into_response())
+    Ok(inertia::render("Auth/TwoFactorChallenge", ()).into_response())
 }
 
 pub async fn store(

@@ -1,4 +1,3 @@
-import { Link } from '@inertiajs/react';
 import {
   Anchor,
   Button,
@@ -16,9 +15,9 @@ import {
 } from '@mantine/core';
 import { DateTimePicker } from '@mantine/dates';
 
+import { Link } from '@inertiajs/react';
 import '@mantine/core/styles.css';
 import '@mantine/dates/styles.css';
-import '@mantine/notifications/styles.css';
 import { colors } from './colors';
 
 const InputStyles = {
@@ -51,13 +50,15 @@ const theme = createTheme({
 
   components: {
     Anchor: Anchor.extend({
+      // Mantine types defaultProps from the component's own props, which omit
+      // the polymorphic `component` prop, so it has to be asserted in.
       defaultProps: {
         component: Link,
         underline: 'always',
         classNames: {
           root: 'text-foreground! hover:text-accent',
         },
-      },
+      } as Parameters<typeof Anchor.extend>[0]['defaultProps'],
     }),
     Button: Button.extend({
       defaultProps: {

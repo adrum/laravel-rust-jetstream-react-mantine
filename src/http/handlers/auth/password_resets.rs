@@ -3,7 +3,6 @@ use laravel::hash::Password;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
-use crate::http::PASSWORD_RULES;
 use crate::http::handlers::auth::sessions;
 use crate::models::User;
 
@@ -27,10 +26,7 @@ pub struct ResetPassword {
 
 #[laravel::auth::page(reset_password)]
 pub async fn create(Params(token): Params<String>, Query(ResetLink { email }): Query<ResetLink>) -> Page {
-    inertia::render(
-        "auth/reset-password",
-        props! { token, email, passwordRules => PASSWORD_RULES },
-    )
+    inertia::render("Auth/ResetPassword", props! { token, email })
 }
 
 pub async fn store(passwords: Passwords<User>, Valid(form): Valid<ResetPassword>) -> laravel::Result<Redirect> {

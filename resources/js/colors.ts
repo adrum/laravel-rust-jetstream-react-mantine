@@ -22,7 +22,7 @@ function createTailwindColor(
 }
 
 /**
- * Generate a color tuple from custom CSS variables (like --org-50, --platform-50).
+ * Generate a color tuple from custom CSS variables (like --primary-50).
  * These must be defined in your CSS (e.g., app.css) for each shade 50-900.
  */
 function createCustomColor(prefix: string): MantineColorsTuple {

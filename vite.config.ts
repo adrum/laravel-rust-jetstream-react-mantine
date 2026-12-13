@@ -20,11 +20,6 @@ export default defineConfig({
     }),
     tailwindcss(),
   ]),
-  resolve: {
-    alias: {
-      '@tabler/icons-react': '@tabler/icons-react/dist/esm/icons/index.mjs',
-    },
-  },
   server: {
     host: 'localhost',
     // The app writes to storage/ and Cargo to target/: neither is a change to the frontend.

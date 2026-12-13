@@ -4,4 +4,4 @@ mod password_confirmation;
 
 pub use appearance::handle_appearance;
 pub use handle_inertia_requests::HandleInertiaRequests;
-pub use password_confirmation::{confirm_password, require_password};
+pub use password_confirmation::{confirm_password, recently_confirmed, require_password};

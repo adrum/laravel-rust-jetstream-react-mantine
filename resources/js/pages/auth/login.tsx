@@ -1,118 +1,117 @@
-import { Form, Head } from '@inertiajs/react';
-
-import { Button, Checkbox, PasswordInput, TextInput } from '@mantine/core';
-import TextLink from '@/components/text-link';
+import { Link, useForm, Head } from '@inertiajs/react';
+import classNames from 'classnames';
+import React from 'react';
+import AuthenticationCard from '@/Components/AuthenticationCard';
+import { Button, Checkbox, TextInput } from '@mantine/core';
+/* @chisel-registration */
 import { register } from '@/routes';
+/* @end-chisel-registration */
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
 interface Props {
-  status?: string;
   canResetPassword: boolean;
+  status: string;
 }
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({ canResetPassword, status }: Props) {
+  const form = useForm({
+    email: '',
+    password: '',
+    remember: '',
+  });
+
+  function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    form.submit(store(), {
+      onFinish: () => form.reset('password'),
+    });
+  }
+
   return (
-    <>
-      <Head title="Log in" />
-
-      <Form
-        {...store.form()}
-        resetOnSuccess={['password']}
-        className="flex flex-col gap-6"
-      >
-        {({ processing, errors }) => (
-          <>
-            <div className="grid gap-6">
-              <div className="grid gap-2">
-                <TextInput
-                  id="email"
-                  type="email"
-                  name="email"
-                  label="Email Address"
-                  error={errors.email}
-                  required
-                  withAsterisk={false}
-                  autoFocus
-                  tabIndex={1}
-                  autoComplete="email"
-                  placeholder="email@example.com"
-                />
-              </div>
-
-              <div className="grid gap-2">
-                <PasswordInput
-                  id="password"
-                  name="password"
-                  required
-                  withAsterisk={false}
-                  label={
-                    <>
-                      <span>Password</span>
-                      <span>
-                        {canResetPassword && (
-                          <TextLink
-                            href={request()}
-                            className="ml-auto text-sm"
-                            tabIndex={5}
-                          >
-                            Forgot your password?
-                          </TextLink>
-                        )}
-                      </span>
-                    </>
-                  }
-                  classNames={{
-                    label: 'flex! flex-1 items-center justify-between mb-1!',
-                  }}
-                  inputWrapperOrder={['label', 'input', 'description', 'error']}
-                  tabIndex={2}
-                  autoComplete="current-password"
-                  placeholder="Password"
-                />
-              </div>
-
-              <div className="flex items-center space-x-3">
-                <Checkbox
-                  id="remember"
-                  name="remember"
-                  label="Remember me"
-                  tabIndex={3}
-                />
-              </div>
-
-              <Button
-                type="submit"
-                className="mt-4 w-full"
-                tabIndex={4}
-                disabled={processing}
-                loading={processing}
-                data-test="login-button"
-              >
-                Log in
-              </Button>
-            </div>
-
-            <div className="text-center text-sm text-muted-foreground">
-              Don't have an account?{' '}
-              <TextLink href={register()} tabIndex={5}>
-                Sign up
-              </TextLink>
-            </div>
-          </>
-        )}
-      </Form>
+    <AuthenticationCard>
+      <Head title="Login" />
 
       {status && (
-        <div className="mb-4 text-center text-sm font-medium text-green-600">
+        <div className="mb-4 text-sm font-medium text-green-600 dark:text-green-400">
           {status}
         </div>
       )}
-    </>
+
+      <form onSubmit={onSubmit}>
+        <div>
+          <TextInput
+            id="email"
+            type="email"
+            label="Email"
+            error={form.errors.email}
+            className="mt-1 block w-full"
+            value={form.data.email}
+            onChange={(e) => form.setData('email', e.currentTarget.value)}
+            required
+            autoFocus
+          />
+        </div>
+
+        <div className="mt-4">
+          <TextInput
+            id="password"
+            type="password"
+            label="Password"
+            error={form.errors.password}
+            className="mt-1 block w-full"
+            value={form.data.password}
+            onChange={(e) => form.setData('password', e.currentTarget.value)}
+            required
+            autoComplete="current-password"
+          />
+        </div>
+
+        <div className="mt-4">
+          <label className="flex items-center">
+            <Checkbox
+              name="remember"
+              label="Remember me"
+              checked={form.data.remember === 'on'}
+              onChange={(e) =>
+                form.setData('remember', e.currentTarget.checked ? 'on' : '')
+              }
+            />
+          </label>
+        </div>
+
+        <div className="mt-4 flex flex-col space-y-2 md:flex-row md:items-center md:justify-between md:space-y-0">
+          {canResetPassword && (
+            <div>
+              <Link
+                href={request()}
+                className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-hidden dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
+              >
+                Forgot your password?
+              </Link>
+            </div>
+          )}
+
+          <div className="flex items-center justify-end">
+            {/* @chisel-registration */}
+            <Link
+              href={register()}
+              className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-hidden dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
+            >
+              Need an account?
+            </Link>
+            {/* @end-chisel-registration */}
+
+            <Button
+              type="submit"
+              className={classNames('ml-4', { 'opacity-25': form.processing })}
+              disabled={form.processing}
+            >
+              Log in
+            </Button>
+          </div>
+        </div>
+      </form>
+    </AuthenticationCard>
   );
 }
-
-Login.layout = {
-  title: 'Log in to your account',
-  description: 'Enter your email and password below to log in',
-};

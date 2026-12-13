@@ -23,8 +23,8 @@ pub fn configure() -> ApplicationBuilder {
                 .health("/up");
         })
         .with_middleware(|middleware, _| {
-            // The frontend reads and writes these cookies itself.
-            middleware.replace(EncryptCookies::except(["appearance", "sidebar_state"]));
+            // The frontend reads and writes this cookie itself.
+            middleware.replace(EncryptCookies::except(["appearance"]));
 
             middleware.web(|web| {
                 web.append(handle_appearance)

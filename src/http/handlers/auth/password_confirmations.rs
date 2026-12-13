@@ -2,7 +2,7 @@ use laravel::auth::Auth;
 use laravel::hash::Password;
 use laravel::inertia::{self, Page};
 use laravel::prelude::*;
-use laravel::validation::invalid;
+use laravel::validation::{ValidRequest, invalid};
 
 use crate::http::handlers::dashboard;
 use crate::http::middleware::confirm_password;
@@ -16,20 +16,23 @@ pub struct ConfirmPassword {
 }
 
 pub async fn create() -> Page {
-    inertia::render("auth/confirm-password", ())
+    inertia::render("Auth/ConfirmPassword", ())
 }
 
-pub async fn store(
-    auth: Auth<User>,
-    session: Session,
-    Valid(form): Valid<ConfirmPassword>,
-) -> laravel::Result<Redirect> {
+pub async fn store(auth: Auth<User>, form: ValidRequest<ConfirmPassword>) -> laravel::Result<Response> {
     if !auth.check_password(&form.password).await? {
         invalid!(password => "The provided password was incorrect.");
     }
 
-    Ok(match confirm_password(&session) {
+    let intended = confirm_password(form.request().session()?);
+
+    if form.request().wants_json() {
+        return Ok(StatusCode::CREATED.into_response());
+    }
+
+    Ok(match intended {
         Some(intended) => Redirect::to(intended),
         None => redirect!(dashboard::show),
-    })
+    }
+    .into_response())
 }

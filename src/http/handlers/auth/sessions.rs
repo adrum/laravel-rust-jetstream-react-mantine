@@ -5,7 +5,9 @@ use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
 use laravel::validation::{ValidRequest, invalid};
 
+// @chisel-2fa
 use crate::http::handlers::auth::two_factor_challenges;
+// @end-chisel-2fa
 use crate::http::handlers::dashboard;
 use crate::models::User;
 
@@ -17,13 +19,13 @@ pub struct Login {
     email: String,
     #[validate(required)]
     password: Password,
-    #[serde(default)]
-    remember: bool,
+    /// The checkbox sends `on` when it's ticked, and nothing when it isn't.
+    remember: Option<bool>,
 }
 
 #[laravel::auth::page(login)]
 pub async fn create() -> Page {
-    inertia::render("auth/login", props! { canResetPassword => true })
+    inertia::render("Auth/Login", props! { canResetPassword => true })
 }
 
 pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
@@ -39,13 +41,17 @@ pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
 
     rate_limit::clear(&key).await?;
 
+    let remember = login.remember.unwrap_or_default();
+
+    // @chisel-2fa
     if user.has_enabled_two_factor_authentication() {
-        two_factor_challenges::remember_login(login.request().session()?, &user, login.remember);
+        two_factor_challenges::remember_login(login.request().session()?, &user, remember);
 
         return Ok(redirect!(two_factor_challenges::create));
     }
+    // @end-chisel-2fa
 
-    auth.login(&user).remember(login.remember).await?;
+    auth.login(&user).remember(remember).await?;
 
     Ok(Redirect::intended(dashboard::show, ()))
 }

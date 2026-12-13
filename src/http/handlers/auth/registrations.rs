@@ -1,10 +1,12 @@
-use laravel::auth::{Auth, EmailVerification};
+// @chisel-email-verification
+use laravel::auth::EmailVerification;
+// @end-chisel-email-verification
+use laravel::auth::Auth;
 use laravel::hash::Password;
-use laravel::inertia::{self, Page, props};
+use laravel::inertia::{self, Page};
 use laravel::model::create;
 use laravel::prelude::*;
 
-use crate::http::PASSWORD_RULES;
 use crate::http::handlers::dashboard;
 use crate::models::User;
 
@@ -21,12 +23,14 @@ pub struct Registration {
 }
 
 pub async fn create() -> Page {
-    inertia::render("auth/register", props! { passwordRules => PASSWORD_RULES })
+    inertia::render("Auth/Register", ())
 }
 
 pub async fn store(
     auth: Auth<User>,
+    // @chisel-email-verification
     verification: EmailVerification<User>,
+    // @end-chisel-email-verification
     Valid(form): Valid<Registration>,
 ) -> laravel::Result<Redirect> {
     let user = create!(User {
@@ -38,7 +42,9 @@ pub async fn store(
 
     auth.login(&user).await?;
 
+    // @chisel-email-verification
     verification.send_link(&user).await?;
+    // @end-chisel-email-verification
 
     Ok(redirect!(dashboard::show))
 }

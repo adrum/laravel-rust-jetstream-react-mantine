@@ -1,0 +1,74 @@
+import React from 'react';
+import LogoutOtherBrowserSessions from '@/pages/Profile/Partials/LogoutOtherBrowserSessionsForm';
+/* @chisel-2fa */
+import TwoFactorAuthenticationForm from '@/pages/Profile/Partials/TwoFactorAuthenticationForm';
+/* @end-chisel-2fa */
+import UpdatePasswordForm from '@/pages/Profile/Partials/UpdatePasswordForm';
+import UpdateProfileInformationForm from '@/pages/Profile/Partials/UpdateProfileInformationForm';
+import useTypedPage from '@/Hooks/useTypedPage';
+import SectionBorder from '@/Components/SectionBorder';
+import AppLayout from '@/Layouts/AppLayout';
+import { Session } from '@/types';
+
+interface Props {
+  sessions: Session[];
+  /* @chisel-2fa */
+  confirmsTwoFactorAuthentication: boolean;
+  /* @end-chisel-2fa */
+}
+
+export default function Show({
+  sessions,
+  /* @chisel-2fa */
+  confirmsTwoFactorAuthentication,
+  /* @end-chisel-2fa */
+}: Props) {
+  const page = useTypedPage();
+
+  return (
+    <AppLayout
+      title={'Profile'}
+      renderHeader={() => (
+        <h2 className="text-xl leading-tight font-semibold text-gray-800 dark:text-gray-200">
+          Profile
+        </h2>
+      )}
+    >
+      <div>
+        <div className="mx-auto max-w-7xl py-10 sm:px-6 lg:px-8">
+          {page.props.jetstream.canUpdateProfileInformation ? (
+            <div>
+              <UpdateProfileInformationForm user={page.props.auth.user!} />
+
+              <SectionBorder />
+            </div>
+          ) : null}
+
+          {page.props.jetstream.canUpdatePassword ? (
+            <div className="mt-10 sm:mt-0">
+              <UpdatePasswordForm />
+
+              <SectionBorder />
+            </div>
+          ) : null}
+
+          {/* @chisel-2fa */}
+          {page.props.jetstream.canManageTwoFactorAuthentication ? (
+            <div className="mt-10 sm:mt-0">
+              <TwoFactorAuthenticationForm
+                requiresConfirmation={confirmsTwoFactorAuthentication}
+              />
+
+              <SectionBorder />
+            </div>
+          ) : null}
+          {/* @end-chisel-2fa */}
+
+          <div className="mt-10 sm:mt-0">
+            <LogoutOtherBrowserSessions sessions={sessions} />
+          </div>
+        </div>
+      </div>
+    </AppLayout>
+  );
+}

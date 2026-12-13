@@ -1,32 +1,54 @@
-use laravel::auth::{Authenticate, RedirectIfAuthenticated, RequireVerifiedEmail};
-use laravel::http::middleware::{PreventRequestForgery, Throttle};
+use laravel::auth::{Authenticate, RedirectIfAuthenticated};
+// @chisel-email-verification
+use laravel::auth::RequireVerifiedEmail;
+// @end-chisel-email-verification
+use laravel::http::middleware::PreventRequestForgery;
+// @chisel-email-verification-or-2fa-or-passkeys
+use laravel::http::middleware::Throttle;
+// @end-chisel-email-verification-or-2fa-or-passkeys
 use laravel::prelude::*;
 
+// @chisel-email-verification
+use crate::http::handlers::auth::email_verifications;
+// @end-chisel-email-verification
+// @chisel-registration
+use crate::http::handlers::auth::registrations;
+// @end-chisel-registration
+// @chisel-2fa
+use crate::http::handlers::auth::two_factor_challenges;
+// @end-chisel-2fa
 use crate::http::handlers::auth::{
-    email_verifications, password_confirmations, password_reset_links, password_resets, registrations, sessions,
-    two_factor_challenges,
+    confirmed_password_statuses, password_confirmations, password_reset_links, password_resets, sessions,
 };
-use crate::http::handlers::settings::{
-    passwords, profile, security, two_factor, two_factor_confirmations, two_factor_qr_codes, two_factor_recovery_codes,
-    two_factor_secret_keys,
+// @chisel-2fa
+use crate::http::handlers::profile::{
+    two_factor, two_factor_confirmations, two_factor_qr_codes, two_factor_recovery_codes, two_factor_secret_keys,
 };
+// @end-chisel-2fa
+use crate::http::handlers::profile::{other_browser_sessions, passwords, profile_information, user_profile};
 use crate::http::handlers::{dashboard, welcome};
+// @chisel-2fa-or-passkeys
 use crate::http::middleware::require_password;
+// @end-chisel-2fa-or-passkeys
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
+        // @chisel-registration
         route.get("/register", registrations::create);
         route.post("/register", registrations::store);
+        // @end-chisel-registration
 
         route.get("/login", sessions::create);
         route.post("/login", sessions::store);
 
+        // @chisel-2fa
         route.get("/two-factor-challenge", two_factor_challenges::create);
         route
             .post("/two-factor-challenge", two_factor_challenges::store)
             .middleware(Throttle::per_minute(5).bucket("two-factor"));
+        // @end-chisel-2fa
 
         route.get("/forgot-password", password_reset_links::create);
         route.post("/forgot-password", password_reset_links::store);
@@ -38,6 +60,7 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.post("/logout", sessions::destroy);
 
+        // @chisel-email-verification
         route.get("/email/verify", email_verifications::create);
         route
             .post("/email/verification-notification", email_verifications::store)
@@ -45,43 +68,42 @@ pub fn routes(route: &mut Router) {
         route
             .get("/email/verify/{id}/{hash}", email_verifications::show)
             .middleware(Throttle::per_minute(6).bucket("verification-verify"));
+        // @end-chisel-email-verification
 
         route.get("/user/confirm-password", password_confirmations::create);
         route.post("/user/confirm-password", password_confirmations::store);
+        route.get("/user/confirmed-password-status", confirmed_password_statuses::show);
 
-        route.redirect("/settings", "/settings/profile");
-        route.get("/settings/profile", profile::edit);
-        route.patch("/settings/profile", profile::update);
+        route.get("/user/profile", user_profile::show);
+        route.put("/user/profile-information", profile_information::update);
+        route.put("/user/password", passwords::update);
+        route.delete("/user/other-browser-sessions", other_browser_sessions::destroy);
+
+        // @chisel-2fa-or-passkeys
+        route.middleware(require_password).group(|route| {
+            // @chisel-2fa
+            route.post("/user/two-factor-authentication", two_factor::store);
+            route.delete("/user/two-factor-authentication", two_factor::destroy);
+            route.post(
+                "/user/confirmed-two-factor-authentication",
+                two_factor_confirmations::store,
+            );
+            route.get("/user/two-factor-qr-code", two_factor_qr_codes::show);
+            route.get("/user/two-factor-secret-key", two_factor_secret_keys::show);
+            route.get("/user/two-factor-recovery-codes", two_factor_recovery_codes::index);
+            route.post("/user/two-factor-recovery-codes", two_factor_recovery_codes::store);
+            // @end-chisel-2fa
+        });
+        // @end-chisel-2fa-or-passkeys
     });
 
     route
         .middleware(Authenticate)
+        // @chisel-email-verification
         .middleware(RequireVerifiedEmail)
+        // @end-chisel-email-verification
         .group(|route| {
             route.get("/dashboard", dashboard::show);
-
-            route.delete("/settings/profile", profile::destroy);
-
-            route
-                .put("/settings/password", passwords::update)
-                .middleware(Throttle::per_minute(6).bucket("password-update"));
-
-            route.inertia("/settings/appearance", "settings/appearance");
-
-            route.middleware(require_password).group(|route| {
-                route.get("/settings/security", security::edit);
-
-                route.post("/user/two-factor-authentication", two_factor::store);
-                route.delete("/user/two-factor-authentication", two_factor::destroy);
-                route.post(
-                    "/user/confirmed-two-factor-authentication",
-                    two_factor_confirmations::store,
-                );
-                route.get("/user/two-factor-qr-code", two_factor_qr_codes::show);
-                route.get("/user/two-factor-secret-key", two_factor_secret_keys::show);
-                route.get("/user/two-factor-recovery-codes", two_factor_recovery_codes::index);
-                route.post("/user/two-factor-recovery-codes", two_factor_recovery_codes::store);
-            });
         });
 
     route

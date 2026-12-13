@@ -9,7 +9,7 @@ async fn the_reset_password_link_screen_can_be_rendered(app: Application) {
         .await
         .assert_ok()
         .assert_inertia()
-        .component("auth/forgot-password");
+        .component("Auth/ForgotPassword");
 }
 
 #[laravel::test]
@@ -44,7 +44,7 @@ async fn the_password_can_be_reset_with_a_valid_token(app: Application) -> larav
         .await
         .assert_ok()
         .assert_inertia()
-        .component("auth/reset-password")
+        .component("Auth/ResetPassword")
         .equals("email", user.email.as_str())
         .equals("token", token.as_str());
 

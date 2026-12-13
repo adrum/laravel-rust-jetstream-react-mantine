@@ -1,6 +1,8 @@
 use app::models::User;
+// @chisel-email-verification
 use laravel::auth::VerificationEmail;
 use laravel::mail;
+// @end-chisel-email-verification
 use laravel::testing::prelude::*;
 
 #[laravel::test]
@@ -9,21 +11,22 @@ async fn the_registration_screen_can_be_rendered(app: Application) {
         .await
         .assert_ok()
         .assert_inertia()
-        .component("auth/register")
-        .has("passwordRules");
+        .component("Auth/Register");
 }
 
 #[laravel::test]
-async fn new_users_can_register(app: Application) {
+async fn new_users_can_register(app: Application) -> laravel::Result<()> {
+    // @chisel-email-verification
     let mail = mail::fake();
+    // @end-chisel-email-verification
 
     app.post("/register")
-        .form([
-            ("name", "Test User"),
-            ("email", "test@example.com"),
-            ("password", "password"),
-            ("password_confirmation", "password"),
-        ])
+        .json(json!({
+            "name": "Test User",
+            "email": "test@example.com",
+            "password": "password",
+            "password_confirmation": "password",
+        }))
         .await
         .assert_redirect_to("/dashboard")
         .assert_authenticated();
@@ -31,7 +34,11 @@ async fn new_users_can_register(app: Application) {
     app.assert_database_has("users", json!({ "name": "Test User", "email": "test@example.com" }))
         .await;
 
+    // @chisel-email-verification
     assert_eq!(mail.queued::<VerificationEmail>().len(), 1);
+    // @end-chisel-email-verification
+
+    Ok(())
 }
 
 #[laravel::test]

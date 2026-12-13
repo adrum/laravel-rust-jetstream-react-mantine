@@ -12,7 +12,7 @@ async fn the_email_verification_screen_can_be_rendered(app: Application) -> lara
         .await
         .assert_ok()
         .assert_inertia()
-        .component("auth/verify-email");
+        .component("Auth/VerifyEmail");
 
     Ok(())
 }

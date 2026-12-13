@@ -4,7 +4,7 @@ use laravel::testing::prelude::*;
 use totp_rs::{Secret, Totp};
 
 fn confirmed() -> serde_json::Value {
-    json!({ "password_confirmed_at": laravel::now().timestamp().as_second() })
+    json!({ "auth": { "password_confirmed_at": laravel::now().timestamp().as_second() } })
 }
 
 fn current_code(user: &User) -> String {
@@ -91,7 +91,7 @@ async fn two_factor_authentication_is_not_confirmed_with_an_invalid_code(app: Ap
         .with_session(confirmed())
         .form([("code", "000000")])
         .await
-        .assert_invalid(&["code"]);
+        .assert_invalid_in("confirmTwoFactorAuthentication", &["code"]);
 
     let user = User::find(user.id).await?.expect("the user exists");
     assert!(!user.has_enabled_two_factor_authentication());
@@ -170,7 +170,7 @@ async fn the_two_factor_challenge_can_be_rendered(app: Application) -> laravel::
         .await
         .assert_ok()
         .assert_inertia()
-        .component("auth/two-factor-challenge");
+        .component("Auth/TwoFactorChallenge");
 
     Ok(())
 }
@@ -253,6 +253,78 @@ async fn an_invalid_recovery_code_is_rejected(app: Application) -> laravel::Resu
         .form([("recovery_code", "invalid-code")])
         .await
         .assert_invalid(&["recovery_code"])
+        .assert_guest();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_unconfirmed_setup_survives_a_wrong_code_but_not_a_reload(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    let enable = app
+        .post("/user/two-factor-authentication")
+        .acting_as(&user)
+        .with_session(confirmed())
+        .await;
+
+    let profile = app
+        .get("/user/profile")
+        .acting_as(&user)
+        .with_cookies_from(&enable)
+        .await;
+    profile.assert_ok();
+
+    let user = User::find(user.id).await?.expect("the user exists");
+    assert!(user.two_factor_secret.is_some());
+
+    let wrong_code = app
+        .post("/user/confirmed-two-factor-authentication")
+        .acting_as(&user)
+        .with_cookies_from(&profile)
+        .form([("code", "000000")])
+        .await;
+
+    let profile = app
+        .get("/user/profile")
+        .acting_as(&user)
+        .with_cookies_from(&wrong_code)
+        .await;
+    profile.assert_ok();
+
+    let user = User::find(user.id).await?.expect("the user exists");
+    assert!(user.two_factor_secret.is_some());
+
+    app.get("/user/profile")
+        .acting_as(&user)
+        .with_cookies_from(&profile)
+        .await
+        .assert_ok();
+
+    let user = User::find(user.id).await?.expect("the user exists");
+    assert!(user.two_factor_secret.is_none());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn users_with_two_factor_enabled_are_redirected_to_the_two_factor_challenge(
+    app: Application,
+) -> laravel::Result<()> {
+    let mut user = create!(User::factory() { password: "password" }).await?;
+
+    update!(user {
+        two_factor_secret: app::two_factor::generate_secret(),
+        two_factor_recovery_codes: app::two_factor::generate_recovery_codes(),
+        two_factor_confirmed_at: laravel::now(),
+    })
+    .await?;
+
+    app.post("/login")
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await
+        .assert_redirect_to("/two-factor-challenge")
+        .assert_session_has("two_factor_login.id", user.id)
         .assert_guest();
 
     Ok(())

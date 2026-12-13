@@ -1,35 +1,77 @@
 use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 use serde::Serialize;
-use serde_json::json;
+use serde_json::{Value, json};
 
+use crate::features;
 use crate::models::User;
 
 pub struct HandleInertiaRequests;
+
+/// The features the frontend shows, as Jetstream shares them.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Jetstream {
+    // @chisel-2fa
+    can_manage_two_factor_authentication: bool,
+    // @end-chisel-2fa
+    can_update_password: bool,
+    can_update_profile_information: bool,
+    // @chisel-email-verification
+    has_email_verification: bool,
+    // @end-chisel-email-verification
+    flash: Value,
+    manages_profile_photos: bool,
+}
 
 #[derive(Serialize)]
 struct SharedUser {
     #[serde(flatten)]
     user: User,
+    // @chisel-2fa
     two_factor_enabled: bool,
+    // @end-chisel-2fa
+}
+
+impl SharedUser {
+    async fn new(user: User) -> laravel::Result<Self> {
+        Ok(Self {
+            // @chisel-2fa
+            two_factor_enabled: user.two_factor_secret.is_some(),
+            // @end-chisel-2fa
+            user,
+        })
+    }
 }
 
 impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, request: &Request) -> laravel::Result<Props> {
-        let user = request.user::<User>().await?.map(|user| SharedUser {
-            two_factor_enabled: user.has_enabled_two_factor_authentication(),
-            user,
-        });
+        let user = match request.user::<User>().await? {
+            Some(user) => Some(SharedUser::new(user).await?),
+            None => None,
+        };
+        let session = request.session().ok();
+
+        let jetstream = Jetstream {
+            // @chisel-2fa
+            can_manage_two_factor_authentication: true,
+            // @end-chisel-2fa
+            can_update_password: true,
+            can_update_profile_information: true,
+            // @chisel-email-verification
+            has_email_verification: true,
+            // @end-chisel-email-verification
+            flash: session
+                .and_then(|session| session.get::<Value>("flash"))
+                .unwrap_or_else(|| json!({})),
+            manages_profile_photos: features::PROFILE_PHOTOS,
+        };
 
         Ok(props! {
             name => laravel::config().app.name.clone(),
+            jetstream => jetstream,
             auth => json!({ "user": user }),
-            sidebarOpen => request.cookie("sidebar_state").is_none_or(|state| state == "true"),
-            status => request.session().ok().and_then(|session| session.get::<String>("status")),
+            status => session.and_then(|session| session.get::<String>("status")),
         })
-    }
-
-    fn error_page(&self) -> Option<&str> {
-        Some("error")
     }
 }
