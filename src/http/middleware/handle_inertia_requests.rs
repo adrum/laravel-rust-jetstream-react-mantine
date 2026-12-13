@@ -50,6 +50,9 @@ struct SharedUser {
     all_teams: Vec<Team>,
     current_team: Option<Team>,
     // @end-chisel-teams
+    // @chisel-profile-photos
+    profile_photo_url: String,
+    // @end-chisel-profile-photos
     // @chisel-2fa
     two_factor_enabled: bool,
     // @end-chisel-2fa
@@ -68,6 +71,9 @@ impl SharedUser {
             all_teams,
             current_team,
             // @end-chisel-teams
+            // @chisel-profile-photos
+            profile_photo_url: user.profile_photo_url().await?,
+            // @end-chisel-profile-photos
             // @chisel-2fa
             two_factor_enabled: user.two_factor_secret.is_some(),
             // @end-chisel-2fa

@@ -42,6 +42,11 @@ pub async fn delete_user(user: User) -> laravel::Result<()> {
     }
     // @end-chisel-teams
 
+    // @chisel-profile-photos
+    let mut user = user;
+    user.delete_profile_photo().await?;
+    // @end-chisel-profile-photos
+
     // @chisel-api
     PersonalAccessToken::query()
         .filter(PersonalAccessToken::user_id.eq(user.id))

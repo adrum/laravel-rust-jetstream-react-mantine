@@ -12,6 +12,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
             // @chisel-teams
             table.foreign_id("current_team_id").nullable();
             // @end-chisel-teams
+            // @chisel-profile-photos
+            table.string("profile_photo_path").length(2048).nullable();
+            // @end-chisel-profile-photos
             table.timestamps();
         })
         .await?;

@@ -19,6 +19,10 @@ export interface User {
   /* @chisel-teams */
   current_team_id: Nullable<number>;
   /* @end-chisel-teams */
+  /* @chisel-profile-photos */
+  profile_photo_path: Nullable<string>;
+  profile_photo_url: string;
+  /* @end-chisel-profile-photos */
   /* @chisel-2fa */
   two_factor_enabled: boolean;
   /* @end-chisel-2fa */

@@ -36,6 +36,9 @@ use crate::http::handlers::{privacy_policy, terms_of_service};
 // @chisel-account-deletion
 use crate::http::handlers::profile::current_user;
 // @end-chisel-account-deletion
+// @chisel-profile-photos
+use crate::http::handlers::profile::profile_photos;
+// @end-chisel-profile-photos
 // @chisel-2fa
 use crate::http::handlers::profile::{
     two_factor, two_factor_confirmations, two_factor_qr_codes, two_factor_recovery_codes, two_factor_secret_keys,
@@ -125,6 +128,12 @@ pub fn routes(route: &mut Router) {
         route.put("/user/profile-information", profile_information::update);
         route.put("/user/password", passwords::update);
         route.delete("/user/other-browser-sessions", other_browser_sessions::destroy);
+
+        // @chisel-profile-photos
+        if crate::features::PROFILE_PHOTOS {
+            route.delete("/user/profile-photo", profile_photos::destroy);
+        }
+        // @end-chisel-profile-photos
 
         // @chisel-account-deletion
         route.delete("/user", current_user::destroy);

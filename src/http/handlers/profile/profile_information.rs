@@ -1,6 +1,9 @@
 // @chisel-email-verification
 use laravel::auth::EmailVerification;
 // @end-chisel-email-verification
+// @chisel-profile-photos
+use laravel::http::UploadedFile;
+// @end-chisel-profile-photos
 use laravel::model::update;
 use laravel::prelude::*;
 // @chisel-email-verification
@@ -17,6 +20,10 @@ pub struct UpdateProfileInformation {
     #[transform(lowercase)]
     #[validate(required, email, max_length(255), unique(User::email, ignore = user))]
     email: String,
+    // @chisel-profile-photos
+    #[validate(mimes("jpg", "jpeg", "png"), max_kilobytes(1024))]
+    photo: Option<UploadedFile>,
+    // @end-chisel-profile-photos
 }
 
 pub async fn update(
@@ -26,6 +33,12 @@ pub async fn update(
     // @end-chisel-email-verification
     Valid(form): Valid<UpdateProfileInformation>,
 ) -> laravel::Result<Redirect> {
+    // @chisel-profile-photos
+    if let Some(photo) = &form.photo {
+        user.update_profile_photo(photo).await?;
+    }
+    // @end-chisel-profile-photos
+
     // @chisel-email-verification
     if form.email != user.email {
         update!(user {

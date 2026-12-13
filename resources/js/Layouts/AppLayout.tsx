@@ -184,6 +184,16 @@ export default function AppLayout({
                         size="sm"
                         radius="xl"
                       >
+                        {/* @chisel-profile-photos */}
+                        {page.props.jetstream.managesProfilePhotos ? (
+                          <img
+                            className="h-8 w-8 rounded-full object-cover"
+                            src={page.props.auth.user?.profile_photo_url}
+                            alt={page.props.auth.user?.name}
+                          />
+                        ) : null}
+                        {/* @end-chisel-profile-photos */}
+
                         {!page.props.jetstream.managesProfilePhotos ? (
                           <span className="inline-flex rounded-md">
                             {page.props.auth.user?.name}
@@ -294,6 +304,18 @@ export default function AppLayout({
             {/* <!-- Responsive Settings Options --> */}
             <div className="border-t border-gray-200 pt-4 pb-1 dark:border-gray-600">
               <div className="flex items-center px-4">
+                {/* @chisel-profile-photos */}
+                {page.props.jetstream.managesProfilePhotos ? (
+                  <div className="mr-3 shrink-0">
+                    <img
+                      className="h-10 w-10 rounded-full object-cover"
+                      src={page.props.auth.user?.profile_photo_url}
+                      alt={page.props.auth.user?.name}
+                    />
+                  </div>
+                ) : null}
+                {/* @end-chisel-profile-photos */}
+
                 <div>
                   <div className="text-base font-medium text-gray-800 dark:text-gray-200">
                     {page.props.auth.user?.name}

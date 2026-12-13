@@ -4,6 +4,9 @@ pub mod current_user;
 pub mod other_browser_sessions;
 pub mod passwords;
 pub mod profile_information;
+// @chisel-profile-photos
+pub mod profile_photos;
+// @end-chisel-profile-photos
 // @chisel-2fa
 pub mod two_factor;
 pub mod two_factor_confirmations;

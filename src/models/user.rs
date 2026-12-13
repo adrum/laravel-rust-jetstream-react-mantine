@@ -6,11 +6,17 @@ use laravel::auth::MustVerifyEmail;
 use laravel::crypt::Encrypted;
 // @end-chisel-2fa
 use laravel::hash::PasswordHash;
+// @chisel-profile-photos
+use laravel::http::UploadedFile;
+// @end-chisel-profile-photos
 use laravel::mail::Address;
 // @chisel-teams
 use laravel::model::{BelongsToMany, HasMany, update};
 // @end-chisel-teams
 use laravel::model::{Faker, IntoCreate, create, factory, model};
+// @chisel-profile-photos
+use laravel::storage;
+// @end-chisel-profile-photos
 use laravel::time::Timestamp;
 
 // @chisel-teams
@@ -43,6 +49,9 @@ pub struct User {
     // @chisel-teams
     pub current_team_id: Option<i64>,
     // @end-chisel-teams
+    // @chisel-profile-photos
+    pub profile_photo_path: Option<String>,
+    // @end-chisel-profile-photos
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -62,6 +71,59 @@ impl User {
         self.two_factor_secret.is_some() && self.two_factor_confirmed_at.is_some()
     }
     // @end-chisel-2fa
+
+    // @chisel-profile-photos
+    /// Stores the photo on the public disk, in place of the user's current photo.
+    pub async fn update_profile_photo(&mut self, photo: &UploadedFile) -> laravel::Result<()> {
+        let previous = self.profile_photo_path.clone();
+        let path = photo.store("profile-photos").disk("public").await?;
+
+        laravel::model::update!(self {
+            profile_photo_path: Some(path)
+        })
+        .await?;
+
+        if let Some(previous) = previous {
+            storage::disk("public")?.delete(&previous).await?;
+        }
+
+        Ok(())
+    }
+
+    pub async fn delete_profile_photo(&mut self) -> laravel::Result<()> {
+        let Some(path) = self.profile_photo_path.clone() else {
+            return Ok(());
+        };
+
+        storage::disk("public")?.delete(&path).await?;
+
+        laravel::model::update!(self {
+            profile_photo_path: None::<String>
+        })
+        .await?;
+
+        Ok(())
+    }
+
+    /// The URL of the user's photo, or of an avatar made from their initials.
+    pub async fn profile_photo_url(&self) -> laravel::Result<String> {
+        if let Some(path) = &self.profile_photo_path {
+            return storage::disk("public")?.url(path).await;
+        }
+
+        let initials: Vec<String> = self
+            .name
+            .split(' ')
+            .filter_map(|word| word.chars().next())
+            .map(String::from)
+            .collect();
+
+        Ok(format!(
+            "https://ui-avatars.com/api/?name={}&color=7F9CF5&background=EBF4FF",
+            url_encode(initials.join(" ").trim())
+        ))
+    }
+    // @end-chisel-profile-photos
 
     // @chisel-teams
     pub fn owns_team(&self, team: &Team) -> bool {
@@ -159,6 +221,18 @@ impl User {
     }
     // @end-chisel-teams
 }
+
+// @chisel-profile-photos
+fn url_encode(value: &str) -> String {
+    value
+        .bytes()
+        .map(|byte| match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (byte as char).to_string(),
+            _ => format!("%{byte:02X}"),
+        })
+        .collect()
+}
+// @end-chisel-profile-photos
 
 impl From<&User> for Address {
     fn from(user: &User) -> Self {

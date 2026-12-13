@@ -40,6 +40,9 @@ struct Member {
     user: User,
     #[serde(skip_serializing_if = "Option::is_none")]
     membership: Option<MembershipDetails>,
+    // @chisel-profile-photos
+    profile_photo_url: String,
+    // @end-chisel-profile-photos
 }
 
 #[derive(Serialize)]
@@ -53,7 +56,13 @@ struct MembershipDetails {
 
 impl Member {
     async fn new(user: User, membership: Option<MembershipDetails>) -> laravel::Result<Self> {
-        Ok(Self { user, membership })
+        Ok(Self {
+            // @chisel-profile-photos
+            profile_photo_url: user.profile_photo_url().await?,
+            // @end-chisel-profile-photos
+            user,
+            membership,
+        })
     }
 }
 

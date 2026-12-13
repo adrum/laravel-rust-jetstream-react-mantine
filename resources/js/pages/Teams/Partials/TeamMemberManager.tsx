@@ -319,6 +319,13 @@ export default function TeamMemberManager({
                   key={user.id}
                 >
                   <div className="flex items-center">
+                    {/* @chisel-profile-photos */}
+                    <img
+                      className="h-8 w-8 rounded-full"
+                      src={user.profile_photo_url}
+                      alt={user.name}
+                    />
+                    {/* @end-chisel-profile-photos */}
                     <div className="ml-4 dark:text-white">{user.name}</div>
                   </div>
 

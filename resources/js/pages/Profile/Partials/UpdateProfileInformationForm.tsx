@@ -1,9 +1,15 @@
+/* @chisel-profile-photos */
+import { router } from '@inertiajs/core';
+/* @end-chisel-profile-photos */
 /* @chisel-email-verification */
 import { Link } from '@inertiajs/react';
 /* @end-chisel-email-verification */
 import { useForm } from '@inertiajs/react';
 import classNames from 'classnames';
 import React from 'react';
+/* @chisel-profile-photos */
+import { useRef } from 'react';
+/* @end-chisel-profile-photos */
 /* @chisel-profile-photos-or-email-verification */
 import { useState } from 'react';
 /* @end-chisel-profile-photos-or-email-verification */
@@ -13,7 +19,14 @@ import { User } from '@/types';
 /* @chisel-profile-photos-or-email-verification */
 import useTypedPage from '@/Hooks/useTypedPage';
 /* @end-chisel-profile-photos-or-email-verification */
-import { Button, TextInput } from '@mantine/core';
+import {
+  Button,
+  /* @chisel-profile-photos */
+  InputError,
+  InputLabel,
+  /* @end-chisel-profile-photos */
+  TextInput,
+} from '@mantine/core';
 import { update } from '@/routes/user-profile-information';
 /* @chisel-email-verification */
 import { send } from '@/routes/verification';
@@ -28,7 +41,14 @@ export default function UpdateProfileInformationForm({ user }: Props) {
     _method: 'PUT',
     name: user.name,
     email: user.email,
+    /* @chisel-profile-photos */
+    photo: null as File | null,
+    /* @end-chisel-profile-photos */
   });
+  /* @chisel-profile-photos */
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const photoRef = useRef<HTMLInputElement>(null);
+  /* @end-chisel-profile-photos */
   /* @chisel-profile-photos-or-email-verification */
   const page = useTypedPage();
   /* @end-chisel-profile-photos-or-email-verification */
@@ -40,9 +60,53 @@ export default function UpdateProfileInformationForm({ user }: Props) {
     form.submit(update(), {
       errorBag: 'updateProfileInformation',
       preserveScroll: true,
+      /* @chisel-profile-photos */
+      onSuccess: () => clearPhotoFileInput(),
+      /* @end-chisel-profile-photos */
     });
   }
 
+  /* @chisel-profile-photos */
+  function selectNewPhoto() {
+    photoRef.current?.click();
+  }
+
+  function updatePhotoPreview() {
+    const photo = photoRef.current?.files?.[0];
+
+    if (!photo) {
+      return;
+    }
+
+    form.setData('photo', photo);
+
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      setPhotoPreview(e.target?.result as string);
+    };
+
+    reader.readAsDataURL(photo);
+  }
+
+  function deletePhoto() {
+    router.delete('/user/profile-photo', {
+      preserveScroll: true,
+      onSuccess: () => {
+        setPhotoPreview(null);
+        clearPhotoFileInput();
+      },
+    });
+  }
+
+  function clearPhotoFileInput() {
+    if (photoRef.current?.value) {
+      photoRef.current.value = '';
+      form.setData('photo', null);
+    }
+  }
+
+  /* @end-chisel-profile-photos */
   return (
     <FormSection
       onSubmit={updateProfileInformation}
@@ -64,6 +128,68 @@ export default function UpdateProfileInformationForm({ user }: Props) {
         </>
       )}
     >
+      {/* @chisel-profile-photos */}
+      {/* <!-- Profile Photo --> */}
+      {page.props.jetstream.managesProfilePhotos ? (
+        <div className="col-span-6 sm:col-span-4">
+          {/* <!-- Profile Photo File Input --> */}
+          <input
+            type="file"
+            className="hidden"
+            ref={photoRef}
+            onChange={updatePhotoPreview}
+          />
+
+          <InputLabel htmlFor="photo">Photo</InputLabel>
+
+          {photoPreview ? (
+            // <!-- New Profile Photo Preview -->
+            <div className="mt-2">
+              <span
+                className="block h-20 w-20 rounded-full"
+                style={{
+                  backgroundSize: 'cover',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundPosition: 'center center',
+                  backgroundImage: `url('${photoPreview}')`,
+                }}
+              ></span>
+            </div>
+          ) : (
+            // <!-- Current Profile Photo -->
+            <div className="mt-2">
+              <img
+                src={user.profile_photo_url}
+                alt={user.name}
+                className="h-20 w-20 rounded-full object-cover"
+              />
+            </div>
+          )}
+
+          <Button
+            className="mt-2 mr-2"
+            variant="outline"
+            onClick={selectNewPhoto}
+          >
+            Select A New Photo
+          </Button>
+
+          {user.profile_photo_path ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-2"
+              onClick={deletePhoto}
+            >
+              Remove Photo
+            </Button>
+          ) : null}
+
+          <InputError className="mt-2">{form.errors.photo}</InputError>
+        </div>
+      ) : null}
+      {/* @end-chisel-profile-photos */}
+
       {/* <!-- Name --> */}
       <div className="col-span-6 sm:col-span-4">
         <TextInput
