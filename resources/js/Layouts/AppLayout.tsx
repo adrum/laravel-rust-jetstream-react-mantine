@@ -8,10 +8,17 @@ import ApplicationMark from '@/Components/ApplicationMark';
 import Banner from '@/Components/Banner';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
+/* @chisel-teams */
+import { Team } from '@/types';
+/* @end-chisel-teams */
 import { Button, Menu } from '@mantine/core';
 import { useAppearance } from '@/Hooks/useAppearance';
 import { dashboard, logout as logoutRoute } from '@/routes';
 import { show as profileShow } from '@/routes/profile';
+/* @chisel-teams */
+import { update as updateCurrentTeam } from '@/routes/current-team';
+import { create as createTeam, show as showTeam } from '@/routes/teams';
+/* @end-chisel-teams */
 
 interface Props {
   title: string;
@@ -29,6 +36,21 @@ export default function AppLayout({
   const [showingNavigationDropdown, setShowingNavigationDropdown] =
     useState(false);
 
+  /* @chisel-teams */
+  function switchToTeam(e: React.FormEvent, team: Team) {
+    e.preventDefault();
+    router.put(
+      updateCurrentTeam.url(),
+      {
+        team_id: team.id,
+      },
+      {
+        preserveState: false,
+      },
+    );
+  }
+
+  /* @end-chisel-teams */
   function logout(e: React.FormEvent) {
     e.preventDefault();
     router.post(logoutRoute.url());
@@ -65,6 +87,90 @@ export default function AppLayout({
               </div>
 
               <div className="hidden sm:ml-6 sm:flex sm:items-center">
+                {/* @chisel-teams */}
+                <div className="relative ml-3">
+                  {/* <!-- Teams Dropdown --> */}
+                  {page.props.jetstream.hasTeamFeatures ? (
+                    <Menu position="bottom-end" width="160" shadow="md">
+                      <Menu.Target>
+                        <Button
+                          variant="subtle"
+                          className="p-0 hover:bg-transparent"
+                          size="sm"
+                          radius="xl"
+                        >
+                          {page.props.auth.user?.current_team?.name}
+
+                          <svg
+                            className="-mr-0.5 ml-2 h-4 w-4"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M10 3a1 1 0 01.707.293l3 3a1 1 0 01-1.414 1.414L10 5.414 7.707 7.707a1 1 0 01-1.414-1.414l3-3A1 1 0 0110 3zm-3.707 9.293a1 1 0 011.414 0L10 14.586l2.293-2.293a1 1 0 011.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </Button>
+                      </Menu.Target>
+                      {/* <!-- Team Management --> */}
+                      <Menu.Dropdown>
+                        <Menu.Label>Manage Team</Menu.Label>
+                        {/* <!-- Team Settings --> */}
+                        <Menu.Item
+                          component={Link}
+                          href={showTeam(
+                            page.props.auth.user!.current_team!.id,
+                          )}
+                        >
+                          Team Settings
+                        </Menu.Item>
+
+                        {page.props.jetstream.canCreateTeams ? (
+                          <Menu.Item component={Link} href={createTeam()}>
+                            Create New Team
+                          </Menu.Item>
+                        ) : null}
+
+                        <Menu.Divider />
+
+                        {/* <!-- Team Switcher --> */}
+                        <Menu.Label>Switch Teams</Menu.Label>
+
+                        {page.props.auth.user?.all_teams?.map((team) => (
+                          <form
+                            onSubmit={(e) => switchToTeam(e, team)}
+                            key={team.id}
+                          >
+                            <Menu.Item type="submit">
+                              <div className="flex items-center">
+                                {team.id ==
+                                  page.props.auth.user?.current_team_id && (
+                                  <svg
+                                    className="mr-2 h-5 w-5 text-green-400"
+                                    fill="none"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth="2"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                  </svg>
+                                )}
+                                <div>{team.name}</div>
+                              </div>
+                            </Menu.Item>
+                          </form>
+                        ))}
+                      </Menu.Dropdown>
+                    </Menu>
+                  ) : null}
+                </div>
+                {/* @end-chisel-teams */}
+
                 {/* <!-- Settings Dropdown --> */}
                 <div className="relative ml-3">
                   <Menu position="bottom-end" shadow="md" width="160">
@@ -199,6 +305,71 @@ export default function AppLayout({
                 <form method="POST" onSubmit={logout}>
                   <ResponsiveNavLink as="button">Log Out</ResponsiveNavLink>
                 </form>
+
+                {/* @chisel-teams */}
+                {/* <!-- Team Management --> */}
+                {page.props.jetstream.hasTeamFeatures ? (
+                  <>
+                    <div className="border-t border-gray-200 dark:border-gray-600"></div>
+
+                    <div className="block px-4 py-2 text-xs text-gray-400">
+                      Manage Team
+                    </div>
+
+                    {/* <!-- Team Settings --> */}
+                    <ResponsiveNavLink
+                      href={showTeam(page.props.auth.user!.current_team!.id)}
+                      active={isCurrentUrl(
+                        showTeam(page.props.auth.user!.current_team!.id),
+                      )}
+                    >
+                      Team Settings
+                    </ResponsiveNavLink>
+
+                    {page.props.jetstream.canCreateTeams ? (
+                      <ResponsiveNavLink
+                        href={createTeam()}
+                        active={isCurrentUrl(createTeam())}
+                      >
+                        Create New Team
+                      </ResponsiveNavLink>
+                    ) : null}
+
+                    <div className="border-t border-gray-200 dark:border-gray-600"></div>
+
+                    {/* <!-- Team Switcher --> */}
+                    <div className="block px-4 py-2 text-xs text-gray-400">
+                      Switch Teams
+                    </div>
+                    {page.props.auth.user?.all_teams?.map((team) => (
+                      <form
+                        onSubmit={(e) => switchToTeam(e, team)}
+                        key={team.id}
+                      >
+                        <ResponsiveNavLink as="button">
+                          <div className="flex items-center">
+                            {team.id ==
+                              page.props.auth.user?.current_team_id && (
+                              <svg
+                                className="mr-2 h-5 w-5 text-green-400"
+                                fill="none"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                              </svg>
+                            )}
+                            <div>{team.name}</div>
+                          </div>
+                        </ResponsiveNavLink>
+                      </form>
+                    ))}
+                  </>
+                ) : null}
+                {/* @end-chisel-teams */}
               </div>
             </div>
           </div>

@@ -6,6 +6,9 @@ use laravel::http::middleware::PreventRequestForgery;
 // @chisel-email-verification-or-2fa-or-passkeys
 use laravel::http::middleware::Throttle;
 // @end-chisel-email-verification-or-2fa-or-passkeys
+// @chisel-teams
+use laravel::http::middleware::ValidateSignature;
+// @end-chisel-teams
 use laravel::prelude::*;
 
 // @chisel-email-verification
@@ -29,6 +32,9 @@ use crate::http::handlers::profile::{
 };
 // @end-chisel-2fa
 use crate::http::handlers::profile::{other_browser_sessions, passwords, profile_information, user_profile};
+// @chisel-teams
+use crate::http::handlers::{current_team, team_invitations, team_members, teams};
+// @end-chisel-teams
 use crate::http::handlers::{dashboard, welcome};
 // @chisel-2fa-or-passkeys
 use crate::http::middleware::require_password;
@@ -111,6 +117,22 @@ pub fn routes(route: &mut Router) {
         // @end-chisel-email-verification
         .group(|route| {
             route.get("/dashboard", dashboard::show);
+
+            // @chisel-teams
+            route.get("/teams/create", teams::create);
+            route.post("/teams", teams::store);
+            route.get("/teams/{team}", teams::show);
+            route.put("/teams/{team}", teams::update);
+            route.delete("/teams/{team}", teams::destroy);
+            route.put("/current-team", current_team::update);
+            route.post("/teams/{team}/members", team_members::store);
+            route.put("/teams/{team}/members/{user}", team_members::update);
+            route.delete("/teams/{team}/members/{user}", team_members::destroy);
+            route
+                .get("/team-invitations/{team_invitation}", team_invitations::show)
+                .middleware(ValidateSignature);
+            route.delete("/team-invitations/{team_invitation}", team_invitations::destroy);
+            // @end-chisel-teams
         });
 
     route

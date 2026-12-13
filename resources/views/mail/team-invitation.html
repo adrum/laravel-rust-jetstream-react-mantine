@@ -1,0 +1,20 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <p>You have been invited to join the {{ team_name }} team!</p>
+
+    {% if register_url is defined %}
+        <p>If you do not have an account, you may create one by clicking the button below. After creating an account, you may click the invitation acceptance button in this email to accept the team invitation:</p>
+
+        {{ mail.button("Create Account", register_url) }}
+
+        <p>If you already have an account, you may accept this invitation by clicking the button below:</p>
+    {% else %}
+        <p>You may accept this invitation by clicking the button below:</p>
+    {% endif %}
+
+    {{ mail.button("Accept Invitation", accept_url) }}
+
+    <p>If you did not expect to receive an invitation to this team, you may discard this email.</p>
+{% endblock %}

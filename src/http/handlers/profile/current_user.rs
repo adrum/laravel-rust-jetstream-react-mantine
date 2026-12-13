@@ -31,5 +31,13 @@ pub async fn destroy(
 }
 
 pub async fn delete_user(user: User) -> laravel::Result<()> {
+    // @chisel-teams
+    user.teams().sync(Vec::<i64>::new()).await?;
+
+    for team in user.owned_teams().get().await? {
+        team.purge().await?;
+    }
+    // @end-chisel-teams
+
     user.delete().await
 }

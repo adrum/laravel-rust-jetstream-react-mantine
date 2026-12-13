@@ -8,6 +8,9 @@ use laravel::model::create;
 use laravel::prelude::*;
 
 use crate::http::handlers::dashboard;
+// @chisel-teams
+use crate::models::Team;
+// @end-chisel-teams
 use crate::models::User;
 
 #[laravel::input]
@@ -39,6 +42,10 @@ pub async fn store(
         password: &form.password,
     })
     .await?;
+
+    // @chisel-teams
+    Team::create_personal_team(&user).await?;
+    // @end-chisel-teams
 
     auth.login(&user).await?;
 

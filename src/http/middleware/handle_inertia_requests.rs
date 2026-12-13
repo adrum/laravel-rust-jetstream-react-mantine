@@ -4,6 +4,9 @@ use serde::Serialize;
 use serde_json::{Value, json};
 
 use crate::features;
+// @chisel-teams
+use crate::models::Team;
+// @end-chisel-teams
 use crate::models::User;
 
 pub struct HandleInertiaRequests;
@@ -12,6 +15,9 @@ pub struct HandleInertiaRequests;
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Jetstream {
+    // @chisel-teams
+    can_create_teams: bool,
+    // @end-chisel-teams
     // @chisel-2fa
     can_manage_two_factor_authentication: bool,
     // @end-chisel-2fa
@@ -24,6 +30,9 @@ struct Jetstream {
     // @chisel-account-deletion
     has_account_deletion_features: bool,
     // @end-chisel-account-deletion
+    // @chisel-teams
+    has_team_features: bool,
+    // @end-chisel-teams
     manages_profile_photos: bool,
 }
 
@@ -31,6 +40,10 @@ struct Jetstream {
 struct SharedUser {
     #[serde(flatten)]
     user: User,
+    // @chisel-teams
+    all_teams: Vec<Team>,
+    current_team: Option<Team>,
+    // @end-chisel-teams
     // @chisel-2fa
     two_factor_enabled: bool,
     // @end-chisel-2fa
@@ -38,7 +51,17 @@ struct SharedUser {
 
 impl SharedUser {
     async fn new(user: User) -> laravel::Result<Self> {
+        // @chisel-teams
+        let mut user = user;
+        let current_team = user.current_team().await?;
+        let all_teams = user.all_teams().await?;
+        // @end-chisel-teams
+
         Ok(Self {
+            // @chisel-teams
+            all_teams,
+            current_team,
+            // @end-chisel-teams
             // @chisel-2fa
             two_factor_enabled: user.two_factor_secret.is_some(),
             // @end-chisel-2fa
@@ -56,6 +79,9 @@ impl inertia::Middleware for HandleInertiaRequests {
         let session = request.session().ok();
 
         let jetstream = Jetstream {
+            // @chisel-teams
+            can_create_teams: user.is_some(),
+            // @end-chisel-teams
             // @chisel-2fa
             can_manage_two_factor_authentication: true,
             // @end-chisel-2fa
@@ -70,6 +96,9 @@ impl inertia::Middleware for HandleInertiaRequests {
             // @chisel-account-deletion
             has_account_deletion_features: true,
             // @end-chisel-account-deletion
+            // @chisel-teams
+            has_team_features: true,
+            // @end-chisel-teams
             manages_profile_photos: features::PROFILE_PHOTOS,
         };
 

@@ -2,10 +2,23 @@ type DateTime = string;
 
 export type Nullable<T> = T | null;
 
+/* @chisel-teams */
+export interface Team {
+  id: number;
+  name: string;
+  personal_team: boolean;
+  created_at: DateTime;
+  updated_at: DateTime;
+}
+
+/* @end-chisel-teams */
 export interface User {
   id: number;
   name: string;
   email: string;
+  /* @chisel-teams */
+  current_team_id: Nullable<number>;
+  /* @end-chisel-teams */
   /* @chisel-2fa */
   two_factor_enabled: boolean;
   /* @end-chisel-2fa */
@@ -15,11 +28,21 @@ export interface User {
 }
 
 export interface Auth {
-  user: Nullable<User & {}>;
+  user: Nullable<
+    User & {
+      /* @chisel-teams */
+      all_teams?: Team[];
+      current_team?: Team;
+      /* @end-chisel-teams */
+    }
+  >;
 }
 
 export type InertiaSharedProps<T = {}> = T & {
   jetstream: {
+    /* @chisel-teams */
+    canCreateTeams: boolean;
+    /* @end-chisel-teams */
     /* @chisel-2fa */
     canManageTwoFactorAuthentication: boolean;
     /* @end-chisel-2fa */
@@ -29,6 +52,9 @@ export type InertiaSharedProps<T = {}> = T & {
     /* @chisel-account-deletion */
     hasAccountDeletionFeatures: boolean;
     /* @end-chisel-account-deletion */
+    /* @chisel-teams */
+    hasTeamFeatures: boolean;
+    /* @end-chisel-teams */
     managesProfilePhotos: boolean;
     /* @chisel-email-verification */
     hasEmailVerification: boolean;
@@ -50,3 +76,28 @@ export interface Session {
   };
   last_active: DateTime;
 }
+
+/* @chisel-teams */
+export interface JetstreamTeamPermissions {
+  canAddTeamMembers: boolean;
+  canDeleteTeam: boolean;
+  canRemoveTeamMembers: boolean;
+  canUpdateTeam: boolean;
+}
+
+export interface Role {
+  key: string;
+  name: string;
+  permissions: string[];
+  description: string;
+}
+
+export interface TeamInvitation {
+  id: number;
+  team_id: number;
+  email: string;
+  role: Nullable<string>;
+  created_at: DateTime;
+  updated_at: DateTime;
+}
+/* @end-chisel-teams */

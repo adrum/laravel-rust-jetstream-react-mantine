@@ -34,3 +34,26 @@ async fn the_correct_password_must_be_provided_before_an_account_can_be_deleted(
 
     Ok(())
 }
+
+// @chisel-teams
+#[laravel::test]
+async fn deleting_an_account_deletes_the_teams_it_owns(app: Application) -> laravel::Result<()> {
+    use app::models::Team;
+
+    let user = create!(User::factory().with_personal_team() { password: "password" }).await?;
+    let other = User::factory().with_personal_team().create().await?;
+    let other_team = other.personal_team().await?.expect("the other user has a team");
+    other_team.users().attach(&user).await?;
+
+    app.delete("/user")
+        .acting_as(&user)
+        .form([("password", "password")])
+        .await
+        .assert_guest();
+
+    assert!(!Team::query().filter(Team::user_id.eq(user.id)).exists().await?);
+    assert_eq!(other_team.users().count().await?, 0);
+
+    Ok(())
+}
+// @end-chisel-teams

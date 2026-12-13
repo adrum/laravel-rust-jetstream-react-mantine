@@ -7,8 +7,16 @@ use laravel::crypt::Encrypted;
 // @end-chisel-2fa
 use laravel::hash::PasswordHash;
 use laravel::mail::Address;
+// @chisel-teams
+use laravel::model::{BelongsToMany, HasMany, update};
+// @end-chisel-teams
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
+
+// @chisel-teams
+use crate::jetstream::{self, Role};
+use crate::models::{Membership, Team};
+// @end-chisel-teams
 
 #[model]
 #[derive(Authenticatable)]
@@ -32,8 +40,18 @@ pub struct User {
     #[serde(skip)]
     pub two_factor_confirmed_at: Option<Timestamp>,
     // @end-chisel-2fa
+    // @chisel-teams
+    pub current_team_id: Option<i64>,
+    // @end-chisel-teams
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+
+    // @chisel-teams
+    #[has_many]
+    pub owned_teams: HasMany<Team>,
+    #[belongs_to_many]
+    pub teams: BelongsToMany<Team, Membership>,
+    // @end-chisel-teams
 }
 
 impl User {
@@ -44,6 +62,102 @@ impl User {
         self.two_factor_secret.is_some() && self.two_factor_confirmed_at.is_some()
     }
     // @end-chisel-2fa
+
+    // @chisel-teams
+    pub fn owns_team(&self, team: &Team) -> bool {
+        self.id == team.user_id
+    }
+
+    /// Whether the user owns the team or is one of its members.
+    pub async fn belongs_to_team(&self, team: &Team) -> laravel::Result<bool> {
+        if self.owns_team(team) {
+            return Ok(true);
+        }
+
+        self.teams().query().filter(Team::id.eq(team.id)).exists().await
+    }
+
+    /// The teams the user owns or belongs to, by name.
+    pub async fn all_teams(&self) -> laravel::Result<Vec<Team>> {
+        let mut teams = self.owned_teams().get().await?;
+        teams.extend(self.teams().get().await?);
+        teams.sort_by(|a, b| a.name.cmp(&b.name));
+        teams.dedup_by_key(|team| team.id);
+
+        Ok(teams)
+    }
+
+    pub async fn personal_team(&self) -> laravel::Result<Option<Team>> {
+        self.owned_teams().filter(Team::personal_team.eq(true)).first().await
+    }
+
+    /// The team the user is working in, which starts as their personal team.
+    pub async fn current_team(&mut self) -> laravel::Result<Option<Team>> {
+        if let Some(id) = self.current_team_id
+            && let Some(team) = Team::find(id).await?
+        {
+            return Ok(Some(team));
+        }
+
+        let Some(team) = self.personal_team().await? else {
+            return Ok(None);
+        };
+
+        self.switch_team(&team).await?;
+
+        Ok(Some(team))
+    }
+
+    /// Makes the team the user's current team, unless they don't belong to it.
+    pub async fn switch_team(&mut self, team: &Team) -> laravel::Result<bool> {
+        if !self.belongs_to_team(team).await? {
+            return Ok(false);
+        }
+
+        update!(self {
+            current_team_id: Some(team.id)
+        })
+        .await?;
+
+        Ok(true)
+    }
+
+    /// The user's role on the team: `None` for the owner, who may do anything, and for users
+    /// who aren't members or whose role no longer exists.
+    pub async fn team_role(&self, team: &Team) -> laravel::Result<Option<&'static Role>> {
+        let membership = self.teams().joined().find(team.id).await?;
+
+        Ok(membership
+            .and_then(|team| team.join.role.clone())
+            .and_then(|role| jetstream::find_role(&role)))
+    }
+
+    /// The user's permissions on the team, where `*` means every permission.
+    pub async fn team_permissions(&self, team: &Team) -> laravel::Result<Vec<&'static str>> {
+        if self.owns_team(team) {
+            return Ok(vec!["*"]);
+        }
+
+        Ok(self
+            .team_role(team)
+            .await?
+            .map(|role| role.permissions.to_vec())
+            .unwrap_or_default())
+    }
+
+    pub async fn has_team_permission(&self, team: &Team, permission: &str) -> laravel::Result<bool> {
+        if self.owns_team(team) {
+            return Ok(true);
+        }
+
+        let permissions = self.team_permissions(team).await?;
+
+        Ok(permissions.contains(&permission)
+            || permissions.contains(&"*")
+            || (permission.ends_with(":create") && permissions.contains(&"*:create"))
+            || (permission.ends_with(":update") && permissions.contains(&"*:update")))
+    }
+    // @end-chisel-teams
 }
 
 impl From<&User> for Address {
@@ -68,4 +182,15 @@ impl UserFactory {
     pub fn unverified(self) -> Self {
         self.state(|user, _| user.email_verified_at(None::<Timestamp>))
     }
+
+    // @chisel-teams
+    /// Gives the user a personal team, as registering does.
+    pub fn with_personal_team(self) -> Self {
+        self.after_creating(|user| async move {
+            Team::create_personal_team(&user).await?;
+
+            Ok(())
+        })
+    }
+    // @end-chisel-teams
 }

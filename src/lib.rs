@@ -4,7 +4,13 @@ mod console;
 pub mod events;
 pub mod features;
 pub mod http;
+// @chisel-teams-or-api
+pub mod jetstream;
+// @end-chisel-teams-or-api
 pub mod listeners;
+// @chisel-teams
+pub mod mail;
+// @end-chisel-teams
 pub mod models;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]

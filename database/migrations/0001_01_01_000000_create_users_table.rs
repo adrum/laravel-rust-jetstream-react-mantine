@@ -9,6 +9,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
             table.timestamp("email_verified_at").nullable();
             table.string("password");
             table.remember_token();
+            // @chisel-teams
+            table.foreign_id("current_team_id").nullable();
+            // @end-chisel-teams
             table.timestamps();
         })
         .await?;

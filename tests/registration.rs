@@ -1,3 +1,6 @@
+// @chisel-teams
+use app::models::Team;
+// @end-chisel-teams
 use app::models::User;
 // @chisel-email-verification
 use laravel::auth::VerificationEmail;
@@ -33,6 +36,17 @@ async fn new_users_can_register(app: Application) -> laravel::Result<()> {
 
     app.assert_database_has("users", json!({ "name": "Test User", "email": "test@example.com" }))
         .await;
+
+    // @chisel-teams
+    let user = User::first_where(User::email.eq("test@example.com"))
+        .await?
+        .expect("the user registered");
+    let team = Team::first_where(Team::user_id.eq(user.id))
+        .await?
+        .expect("the user has a personal team");
+    assert_eq!(team.name, "Test's Team");
+    assert!(team.personal_team);
+    // @end-chisel-teams
 
     // @chisel-email-verification
     assert_eq!(mail.queued::<VerificationEmail>().len(), 1);
