@@ -68,6 +68,9 @@ export type InertiaSharedProps<T = {}> = T & {
     /* @chisel-teams */
     hasTeamFeatures: boolean;
     /* @end-chisel-teams */
+    /* @chisel-terms */
+    hasTermsAndPrivacyPolicyFeature: boolean;
+    /* @end-chisel-terms */
     managesProfilePhotos: boolean;
     /* @chisel-email-verification */
     hasEmailVerification: boolean;

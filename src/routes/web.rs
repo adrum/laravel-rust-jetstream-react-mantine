@@ -29,6 +29,10 @@ use crate::http::handlers::auth::two_factor_challenges;
 use crate::http::handlers::auth::{
     confirmed_password_statuses, password_confirmations, password_reset_links, password_resets, sessions,
 };
+// @chisel-terms
+use crate::features;
+use crate::http::handlers::{privacy_policy, terms_of_service};
+// @end-chisel-terms
 // @chisel-account-deletion
 use crate::http::handlers::profile::current_user;
 // @end-chisel-account-deletion
@@ -51,6 +55,13 @@ use crate::models::User;
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
+
+    // @chisel-terms
+    if features::TERMS_AND_PRIVACY_POLICY {
+        route.get("/terms-of-service", terms_of_service::show);
+        route.get("/privacy-policy", privacy_policy::show);
+    }
+    // @end-chisel-terms
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         // @chisel-registration

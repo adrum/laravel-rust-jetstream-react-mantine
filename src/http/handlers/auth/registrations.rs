@@ -6,7 +6,13 @@ use laravel::hash::Password;
 use laravel::inertia::{self, Page};
 use laravel::model::create;
 use laravel::prelude::*;
+// @chisel-terms
+use laravel::validation::invalid;
+// @end-chisel-terms
 
+// @chisel-terms
+use crate::features;
+// @end-chisel-terms
 use crate::http::handlers::dashboard;
 // @chisel-teams
 use crate::models::Team;
@@ -23,6 +29,10 @@ pub struct Registration {
     email: String,
     #[validate(required, password, confirmed)]
     password: Password,
+    // @chisel-terms
+    #[serde(default)]
+    terms: bool,
+    // @end-chisel-terms
 }
 
 pub async fn create() -> Page {
@@ -36,6 +46,12 @@ pub async fn store(
     // @end-chisel-email-verification
     Valid(form): Valid<Registration>,
 ) -> laravel::Result<Redirect> {
+    // @chisel-terms
+    if features::TERMS_AND_PRIVACY_POLICY && !form.terms {
+        invalid!(terms => "The terms field must be accepted.");
+    }
+    // @end-chisel-terms
+
     let user = create!(User {
         name: &form.name,
         email: &form.email,

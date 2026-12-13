@@ -36,6 +36,9 @@ struct Jetstream {
     // @chisel-teams
     has_team_features: bool,
     // @end-chisel-teams
+    // @chisel-terms
+    has_terms_and_privacy_policy_feature: bool,
+    // @end-chisel-terms
     manages_profile_photos: bool,
 }
 
@@ -105,6 +108,9 @@ impl inertia::Middleware for HandleInertiaRequests {
             // @chisel-teams
             has_team_features: true,
             // @end-chisel-teams
+            // @chisel-terms
+            has_terms_and_privacy_policy_feature: features::TERMS_AND_PRIVACY_POLICY,
+            // @end-chisel-terms
             manages_profile_photos: features::PROFILE_PHOTOS,
         };
 

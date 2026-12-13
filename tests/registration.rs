@@ -29,6 +29,9 @@ async fn new_users_can_register(app: Application) -> laravel::Result<()> {
             "email": "test@example.com",
             "password": "password",
             "password_confirmation": "password",
+            // @chisel-terms
+            "terms": app::features::TERMS_AND_PRIVACY_POLICY,
+            // @end-chisel-terms
         }))
         .await
         .assert_redirect_to("/dashboard")
@@ -72,3 +75,25 @@ async fn users_cannot_register_with_an_email_that_is_taken(app: Application) -> 
 
     Ok(())
 }
+
+// @chisel-terms
+#[laravel::test]
+async fn the_terms_must_be_accepted_when_they_are_turned_on(app: Application) {
+    let response = app
+        .post("/register")
+        .from("/register")
+        .form([
+            ("name", "Test User"),
+            ("email", "test@example.com"),
+            ("password", "password"),
+            ("password_confirmation", "password"),
+        ])
+        .await;
+
+    if app::features::TERMS_AND_PRIVACY_POLICY {
+        response.assert_invalid(&["terms"]).assert_guest();
+    } else {
+        response.assert_redirect_to("/dashboard");
+    }
+}
+// @end-chisel-terms
