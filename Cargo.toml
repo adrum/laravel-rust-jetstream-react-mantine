@@ -11,9 +11,9 @@ name = "app"
 
 [dependencies]
 hex = "0.4"
-laravel-rust = { version = "0.2", features = ["database-postgres", "redis", "sqs"] }
+laravel-rust = { version = "0.3", features = ["database-postgres", "redis", "sqs"] }
 # @chisel-passkeys
-laravel-rust-passkeys = "0.1"
+laravel-rust-passkeys = "0.3"
 # @end-chisel-passkeys
 # @chisel-terms
 markdown = "1"
