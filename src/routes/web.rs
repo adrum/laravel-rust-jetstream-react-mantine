@@ -2,7 +2,6 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 // @chisel-email-verification
 use laravel::auth::RequireVerifiedEmail;
 // @end-chisel-email-verification
-use laravel::http::middleware::PreventRequestForgery;
 // @chisel-email-verification-or-2fa-or-passkeys
 use laravel::http::middleware::Throttle;
 // @end-chisel-email-verification-or-2fa-or-passkeys
@@ -195,7 +194,5 @@ pub fn routes(route: &mut Router) {
             // @end-chisel-teams
         });
 
-    route
-        .fallback(async || laravel::abort(404))
-        .without_middleware::<PreventRequestForgery>();
+    route.fallback(async || laravel::abort(404));
 }

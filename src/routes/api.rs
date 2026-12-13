@@ -17,6 +17,4 @@ pub fn routes(route: &mut Router) {
         .get("/user", async |Authenticated(user): Authenticated<User>| Json(user))
         .middleware(Authenticate::via::<ApiTokens>());
     // @end-chisel-api
-
-    route.fallback(async || laravel::abort(404));
 }
