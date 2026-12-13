@@ -21,6 +21,9 @@ struct Jetstream {
     has_email_verification: bool,
     // @end-chisel-email-verification
     flash: Value,
+    // @chisel-account-deletion
+    has_account_deletion_features: bool,
+    // @end-chisel-account-deletion
     manages_profile_photos: bool,
 }
 
@@ -64,6 +67,9 @@ impl inertia::Middleware for HandleInertiaRequests {
             flash: session
                 .and_then(|session| session.get::<Value>("flash"))
                 .unwrap_or_else(|| json!({})),
+            // @chisel-account-deletion
+            has_account_deletion_features: true,
+            // @end-chisel-account-deletion
             manages_profile_photos: features::PROFILE_PHOTOS,
         };
 

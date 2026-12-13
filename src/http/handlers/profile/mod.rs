@@ -1,3 +1,6 @@
+// @chisel-account-deletion
+pub mod current_user;
+// @end-chisel-account-deletion
 pub mod other_browser_sessions;
 pub mod passwords;
 pub mod profile_information;

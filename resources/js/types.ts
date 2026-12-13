@@ -26,6 +26,9 @@ export type InertiaSharedProps<T = {}> = T & {
     canUpdatePassword: boolean;
     canUpdateProfileInformation: boolean;
     flash: any;
+    /* @chisel-account-deletion */
+    hasAccountDeletionFeatures: boolean;
+    /* @end-chisel-account-deletion */
     managesProfilePhotos: boolean;
     /* @chisel-email-verification */
     hasEmailVerification: boolean;

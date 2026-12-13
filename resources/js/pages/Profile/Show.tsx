@@ -1,4 +1,7 @@
 import React from 'react';
+/* @chisel-account-deletion */
+import DeleteUserForm from '@/pages/Profile/Partials/DeleteUserForm';
+/* @end-chisel-account-deletion */
 import LogoutOtherBrowserSessions from '@/pages/Profile/Partials/LogoutOtherBrowserSessionsForm';
 /* @chisel-2fa */
 import TwoFactorAuthenticationForm from '@/pages/Profile/Partials/TwoFactorAuthenticationForm';
@@ -67,6 +70,18 @@ export default function Show({
           <div className="mt-10 sm:mt-0">
             <LogoutOtherBrowserSessions sessions={sessions} />
           </div>
+
+          {/* @chisel-account-deletion */}
+          {page.props.jetstream.hasAccountDeletionFeatures ? (
+            <>
+              <SectionBorder />
+
+              <div className="mt-10 sm:mt-0">
+                <DeleteUserForm />
+              </div>
+            </>
+          ) : null}
+          {/* @end-chisel-account-deletion */}
         </div>
       </div>
     </AppLayout>

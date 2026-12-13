@@ -35,6 +35,9 @@ async fn pages_share_the_enabled_features(app: Application) -> laravel::Result<(
         .assert_inertia()
         .equals("jetstream.canUpdatePassword", true)
         .equals("jetstream.canUpdateProfileInformation", true)
+        // @chisel-account-deletion
+        .equals("jetstream.hasAccountDeletionFeatures", true)
+        // @end-chisel-account-deletion
         .equals("jetstream.managesProfilePhotos", app::features::PROFILE_PHOTOS)
         .has("jetstream.flash");
 

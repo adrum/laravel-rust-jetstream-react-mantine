@@ -20,6 +20,9 @@ use crate::http::handlers::auth::two_factor_challenges;
 use crate::http::handlers::auth::{
     confirmed_password_statuses, password_confirmations, password_reset_links, password_resets, sessions,
 };
+// @chisel-account-deletion
+use crate::http::handlers::profile::current_user;
+// @end-chisel-account-deletion
 // @chisel-2fa
 use crate::http::handlers::profile::{
     two_factor, two_factor_confirmations, two_factor_qr_codes, two_factor_recovery_codes, two_factor_secret_keys,
@@ -78,6 +81,10 @@ pub fn routes(route: &mut Router) {
         route.put("/user/profile-information", profile_information::update);
         route.put("/user/password", passwords::update);
         route.delete("/user/other-browser-sessions", other_browser_sessions::destroy);
+
+        // @chisel-account-deletion
+        route.delete("/user", current_user::destroy);
+        // @end-chisel-account-deletion
 
         // @chisel-2fa-or-passkeys
         route.middleware(require_password).group(|route| {
