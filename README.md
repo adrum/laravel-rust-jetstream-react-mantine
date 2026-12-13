@@ -1,34 +1,44 @@
-# Laravel for Rust + React (Mantine) Starter Kit
+# Laravel for Rust Jetstream + React (Mantine) Starter Kit
 
 ## Introduction
 
-A React starter kit for [Laravel for Rust](https://laravel.com/rust/docs), built on the official [`laravel/rust`](https://github.com/laravel/rust) application template, with a React frontend using [Inertia](https://inertiajs.com).
+A React starter kit based on Laravel Jetstream for [Laravel for Rust](https://laravel.com/rust/docs), built on the official [`laravel/rust`](https://github.com/laravel/rust) application template, with a React frontend using [Inertia](https://inertiajs.com).
 
 Inertia allows you to build modern, single-page React applications using classic server-side routing and handlers. This lets you enjoy the frontend power of React combined with the backend productivity of Laravel for Rust and lightning-fast Vite compilation.
 
-This starter kit utilizes React 19, TypeScript, Tailwind, and the [Mantine](https://mantine.dev) component library. It includes login, registration, password reset, email verification, password confirmation, two-factor authentication, and profile, security, and appearance settings.
+This starter kit utilizes React 19, TypeScript, Tailwind, and the [Mantine](https://mantine.dev) component library. It includes login, registration, password reset, email verification, password confirmation, two-factor authentication, passkeys, browser session management, and account deletion, along with Jetstream's teams (with roles and email invitations) and API tokens (with permissions). The terms of service and privacy policy pages and profile photos are included too, turned off until you choose them.
+
+Laravel for Rust has no Jetstream or Sanctum, so this kit carries their features in its own code: the teams, invitations, and API tokens live in `src/models`, and the API is authenticated by a bearer token guard in `src/http/guards.rs`.
 
 ## Getting Started
 
 You will need Rust 1.99 or later, Node.js, and a PostgreSQL database.
 
 ```bash
-git clone https://github.com/adrum/laravel-rust-react-mantine-starter-kit.git example-app
+git clone https://github.com/adrum/laravel-rust-jetstream-react-mantine.git example-app
 cd example-app
 
 cp .env.example .env
 cargo run -- key:generate
-cargo run -- migrate
 
 npm install
+cargo run -- install:features
+
+cargo run -- migrate
 npm run dev
 ```
 
 Set `DATABASE_URL` in `.env` to your database before running the migrations. Run the tests with `cargo test`.
 
+`install:features` asks which authentication and Jetstream features you want to keep, and removes the code, routes, migrations, pages, and tests for anything you leave out. It deletes itself when it's done, so run it before you start building on the kit. To answer without the prompts, pass the features you want as JSON:
+
+```bash
+cargo run -- install:features --answers '{"auth_features": ["registration", "email-verification", "2fa"], "jetstream_features": ["teams", "api"]}'
+```
+
 ## Documentation
 
-Documentation for Laravel for Rust can be found on the [Laravel website](https://laravel.com/rust/docs). This project is not an official Laravel starter kit.
+Documentation for Laravel for Rust can be found on the [Laravel website](https://laravel.com/rust/docs). This project is not an official Laravel starter kit, but most of the documentation for [Jetstream](https://jetstream.laravel.com/) describes its features as well.
 
 ## Other Starter Kits
 
@@ -36,10 +46,11 @@ Check out my other Laravel starter kits:
 
 - [Laravel React (Mantine) Starter Kit](https://github.com/adrum/laravel-react-mantine-starter-kit): The official Laravel React starter kit, with [Mantine](https://mantine.dev) in place of shadcn/ui.
 - [Laravel Go + React (Mantine) Starter Kit](https://github.com/adrum/laravel-go-react-mantine-starter-kit): [Laravel for Go](https://laravel.com/go/docs) and Inertia with [Mantine](https://mantine.dev).
+- [Laravel Rust + React (Mantine) Starter Kit](https://github.com/adrum/laravel-rust-react-mantine-starter-kit): [Laravel for Rust](https://laravel.com/rust/docs) and Inertia with [Mantine](https://mantine.dev).
 - [Laravel Jetstream + React (TypeScript) Starter Kit](https://github.com/adrum/laravel-jetstream-react-typescript): Jetstream and Inertia with [HeadlessUI](https://headlessui.com), the closest match to what Jetstream generates.
 - [Laravel Jetstream + React (Mantine) Starter Kit](https://github.com/adrum/laravel-jetstream-react-mantine): Jetstream and Inertia with [Mantine](https://mantine.dev).
 - [Laravel Jetstream + React (shadcn/ui) Starter Kit](https://github.com/adrum/laravel-jetstream-react-shadcn): Jetstream and Inertia with [shadcn/ui](https://ui.shadcn.com).
 
 ## License
 
-The Laravel for Rust + React (Mantine) starter kit is open-sourced software licensed under the MIT license.
+The Laravel for Rust Jetstream + React (Mantine) starter kit is open-sourced software licensed under the MIT license.
