@@ -12,6 +12,9 @@ name = "app"
 [dependencies]
 hex = "0.4"
 laravel-rust = { version = "0.2", features = ["database-postgres", "redis", "sqs"] }
+# @chisel-passkeys
+laravel-rust-passkeys = "0.1"
+# @end-chisel-passkeys
 mimalloc = "0.1"
 # @chisel-2fa
 qrcode = { version = "0.15", default-features = false, features = ["std", "svg"] }

@@ -10,6 +10,9 @@ use laravel::http::middleware::Throttle;
 use laravel::http::middleware::ValidateSignature;
 // @end-chisel-teams
 use laravel::prelude::*;
+// @chisel-passkeys
+use laravel_passkeys::handlers as passkeys;
+// @end-chisel-passkeys
 
 // @chisel-api
 use crate::http::handlers::api_tokens;
@@ -42,6 +45,9 @@ use crate::http::handlers::{dashboard, welcome};
 // @chisel-2fa-or-passkeys
 use crate::http::middleware::require_password;
 // @end-chisel-2fa-or-passkeys
+// @chisel-passkeys
+use crate::models::User;
+// @end-chisel-passkeys
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -61,6 +67,15 @@ pub fn routes(route: &mut Router) {
             .post("/two-factor-challenge", two_factor_challenges::store)
             .middleware(Throttle::per_minute(5).bucket("two-factor"));
         // @end-chisel-2fa
+
+        // @chisel-passkeys
+        route
+            .middleware(Throttle::per_minute(10).bucket("passkeys"))
+            .group(|route| {
+                route.get("/passkeys/login/options", passkeys::login_options::<User>);
+                route.post("/passkeys/login", passkeys::login::<User>);
+            });
+        // @end-chisel-passkeys
 
         route.get("/forgot-password", password_reset_links::create);
         route.post("/forgot-password", password_reset_links::store);
@@ -86,6 +101,15 @@ pub fn routes(route: &mut Router) {
         route.post("/user/confirm-password", password_confirmations::store);
         route.get("/user/confirmed-password-status", confirmed_password_statuses::show);
 
+        // @chisel-passkeys
+        route
+            .middleware(Throttle::per_minute(10).bucket("passkeys"))
+            .group(|route| {
+                route.get("/passkeys/confirm/options", passkeys::confirmation_options::<User>);
+                route.post("/passkeys/confirm", passkeys::confirm::<User>);
+            });
+        // @end-chisel-passkeys
+
         route.get("/user/profile", user_profile::show);
         route.put("/user/profile-information", profile_information::update);
         route.put("/user/password", passwords::update);
@@ -109,6 +133,12 @@ pub fn routes(route: &mut Router) {
             route.get("/user/two-factor-recovery-codes", two_factor_recovery_codes::index);
             route.post("/user/two-factor-recovery-codes", two_factor_recovery_codes::store);
             // @end-chisel-2fa
+
+            // @chisel-passkeys
+            route.get("/user/passkeys/options", passkeys::registration_options::<User>);
+            route.post("/user/passkeys", passkeys::store::<User>);
+            route.delete("/user/passkeys/{passkey}", passkeys::destroy::<User>);
+            // @end-chisel-passkeys
         });
         // @end-chisel-2fa-or-passkeys
     });

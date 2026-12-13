@@ -6,6 +6,9 @@ use laravel::model::update;
 // @end-chisel-2fa
 use laravel::prelude::*;
 use laravel::time::Timestamp;
+// @chisel-passkeys
+use laravel_passkeys::Passkeys;
+// @end-chisel-passkeys
 use serde::Serialize;
 
 // @chisel-2fa
@@ -37,7 +40,24 @@ struct SessionRow {
     last_activity: Timestamp,
 }
 
-pub async fn show(Authenticated(user): Authenticated<User>, session: Session) -> laravel::Result<Page> {
+// @chisel-passkeys
+#[derive(Serialize)]
+struct PasskeySummary {
+    id: i64,
+    name: String,
+    authenticator: Option<&'static str>,
+    created_at_diff: String,
+    last_used_at_diff: Option<String>,
+}
+// @end-chisel-passkeys
+
+pub async fn show(
+    Authenticated(user): Authenticated<User>,
+    // @chisel-passkeys
+    passkeys: Inject<Passkeys<User>>,
+    // @end-chisel-passkeys
+    session: Session,
+) -> laravel::Result<Page> {
     // @chisel-2fa
     let mut user = user;
     // A setup the user walked away from before confirming a code shouldn't linger.
@@ -54,6 +74,21 @@ pub async fn show(Authenticated(user): Authenticated<User>, session: Session) ->
     }
     // @end-chisel-2fa
 
+    // @chisel-passkeys
+    let mut passkeys = passkeys.passkeys_of(&user).await?;
+    passkeys.reverse();
+    let passkeys: Vec<PasskeySummary> = passkeys
+        .iter()
+        .map(|passkey| PasskeySummary {
+            id: passkey.id,
+            name: passkey.name.clone(),
+            authenticator: passkey.authenticator(),
+            created_at_diff: passkey.created_at.for_humans(),
+            last_used_at_diff: passkey.last_used_at.map(|used_at| used_at.for_humans()),
+        })
+        .collect();
+    // @end-chisel-passkeys
+
     Ok(inertia::render(
         "Profile/Show",
         props! {
@@ -61,6 +96,10 @@ pub async fn show(Authenticated(user): Authenticated<User>, session: Session) ->
             confirmsTwoFactorAuthentication => true,
             // @end-chisel-2fa
             sessions => sessions(&user, &session).await?,
+            // @chisel-passkeys
+            canManagePasskeys => true,
+            passkeys => passkeys,
+            // @end-chisel-passkeys
         },
     ))
 }

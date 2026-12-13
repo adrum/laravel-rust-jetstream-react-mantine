@@ -2,6 +2,9 @@ import { Link, useForm, Head } from '@inertiajs/react';
 import classNames from 'classnames';
 import React from 'react';
 import AuthenticationCard from '@/Components/AuthenticationCard';
+/* @chisel-passkeys */
+import PasskeyVerify from '@/Components/PasskeyVerify';
+/* @end-chisel-passkeys */
 import { Button, Checkbox, TextInput } from '@mantine/core';
 /* @chisel-registration */
 import { register } from '@/routes';
@@ -37,6 +40,10 @@ export default function Login({ canResetPassword, status }: Props) {
           {status}
         </div>
       )}
+
+      {/* @chisel-passkeys */}
+      <PasskeyVerify />
+      {/* @end-chisel-passkeys */}
 
       <form onSubmit={onSubmit}>
         <div>
